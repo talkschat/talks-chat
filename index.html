@@ -483,7 +483,9 @@ $("privBtn").addEventListener("click", () => {
   privOn = !privOn; lsSet("talks_priv", privOn ? "1" : "0"); applyLook();
   flash(privOn ? "App background me jaye to screen blur ho jayegi." : "Privacy blur band.");
 });
-
+$("setBtn").addEventListener("click", () => { $("tools").hidden = false; });
+$("setClose").addEventListener("click", () => { $("tools").hidden = true; });
+$("tools").addEventListener("click", (e) => { if (e.target.id === "tools") $("tools").hidden = true; });
 document.addEventListener("click", () => {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
