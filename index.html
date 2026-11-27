@@ -24,6 +24,7 @@
   #loginScreen div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   #loginScreen h2 { color: #075e54; }
   #loginScreen p { color: #555; font-size: 14px; }
+  button.del { background: none; color: #b00020; padding: 2px 0; margin-top: 4px; font-size: 11px; border-radius: 0; display: block; margin-left: auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -49,7 +50,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp }
+import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -96,6 +97,25 @@ function render() {
     const tm = document.createElement("div"); tm.className = "time";
     tm.textContent = d.createdAt ? d.createdAt.toDate().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
     div.append(n, t, tm);
+    if (me && d.uid === me.uid) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        if (del.dataset.sure === "1") {
+          deleteDoc(doc(db, "messages", d.id)).catch((ex) => {
+            err.style.display = "block";
+            err.textContent = "Delete nahi hua: " + ex.message;
+          });
+        } else {
+          del.dataset.sure = "1";
+          del.textContent = "Pakka delete?";
+          setTimeout(() => { del.dataset.sure = ""; del.textContent = "Delete"; }, 3000);
+        }
+      });
+      div.appendChild(del);
+    }
     box.appendChild(div);
   });
   box.scrollTop = box.scrollHeight;
@@ -104,7 +124,7 @@ function render() {
 function startListening() {
   const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(200));
   unsub = onSnapshot(q, (snap) => {
-    lastDocs = snap.docs.map((x) => x.data());
+    lastDocs = snap.docs.map((x) => ({ ...x.data(), id: x.id }));
     render();
   }, (e) => {
     err.style.display = "block";
