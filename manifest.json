@@ -1,0 +1,4 @@
+allow update: if request.auth != null
+  && request.auth.uid in chatId.split('_')
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);allow update: if request.auth != null
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewers']);
