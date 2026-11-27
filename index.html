@@ -6,7 +6,7 @@
 <title>Talks - Chat</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow-x: hidden; }
   body { font-family: Arial, sans-serif; background: #e5ddd5; display: flex; flex-direction: column; }
   header { background: #075e54; color: #fff; padding: 14px 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   header .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -18,12 +18,15 @@
   #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
   .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   #searchBox { padding: 10px; background: #f0f0f0; display: flex; gap: 8px; }
+  #searchBox input[type=text] { flex: 1; min-width: 0; width: auto; }
+  #searchBox button { flex-shrink: 0; }
   input[type=text] { width: 100%; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
   #list { flex: 1; overflow-y: auto; background: #fff; }
   .section { padding: 10px 16px; font-size: 12px; color: #075e54; font-weight: bold; background: #f7f7f7; }
   .user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 16px; }
   .user:active { background: #f3f3f3; }
   .avatar { width: 42px; height: 42px; border-radius: 50%; background: #075e54; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+  .avatar.story { outline: 3px solid #25d366; outline-offset: 2px; }
   .empty { padding: 20px 16px; color: #666; text-align: center; font-size: 14px; }
   #chatBar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 4px 10px; background: #f7f7f7; font-size: 13px; color: #666; }
   #chatBar button { background: none; color: #b00020; padding: 6px 8px; font-size: 13px; border-radius: 0; }
@@ -37,7 +40,8 @@
   button.del { background: none; color: #b00020; padding: 2px 0; margin-top: 4px; font-size: 11px; border-radius: 0; display: block; margin-left: auto; }
   #status { padding: 6px 12px; font-size: 13px; color: #075e54; background: #f0f0f0; display: none; }
   form.send { display: flex; gap: 8px; padding: 8px; background: #f0f0f0; align-items: center; }
-  form.send input[type=text] { flex: 1; width: auto; }
+  form.send input[type=text] { flex: 1; width: auto; min-width: 0; }
+  form.send button { flex-shrink: 0; }
   button.attach { background: none; color: #075e54; padding: 6px; border-radius: 50%; display: flex; }
   .overlay { position: fixed; inset: 0; background: #075e54; display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
   .overlay form, .overlay > div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
@@ -45,6 +49,11 @@
   .overlay p { color: #555; font-size: 14px; }
   .overlay input[type=text] { border: 1px solid #ccc; border-radius: 10px; }
   .bad { color: #900; }
+  #storyView { position: fixed; inset: 0; background: #000; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
+  #storyBody { max-width: 100%; }
+  #storyBody img, #storyBody video { max-width: 100vw; max-height: 70vh; display: block; }
+  #storyInfo { color: #fff; font-size: 14px; }
+  #storyBtns { display: flex; gap: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -78,6 +87,17 @@
 </header>
 <div id="err"></div>
 
+<input type="file" id="storyInput" accept="image/*,video/*" hidden>
+<div id="storyView" hidden>
+  <div id="storyBody"></div>
+  <div id="storyInfo"></div>
+  <div id="storyBtns">
+    <button id="storyNext" type="button">Aage</button>
+    <button id="storyDel" type="button" hidden>Delete</button>
+    <button id="storyClose" type="button">Band</button>
+  </div>
+</div>
+
 <div class="view" id="mainView" hidden>
   <form id="searchBox">
     <input type="text" id="search" placeholder="Dost ka username likho..." autocomplete="off" autocapitalize="none">
@@ -104,7 +124,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, setDoc, getDoc, doc, writeBatch, query, orderBy, limit, onSnapshot, serverTimestamp }
+import { getFirestore, collection, addDoc, deleteDoc, setDoc, getDoc, doc, writeBatch, query, orderBy, limit, where, Timestamp, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // File bhejne ke liye config.js (Cloudinary). Na ho to bhi app chalega.
@@ -138,7 +158,10 @@ let peer = null;
 let unsubContacts = null;
 let unsubBlocks = null;
 let unsubMsgs = null;
+let unsubStories = null;
 let msgs = [];
+let stories = [];
+let sList = [], sIdx = 0;
 let searchResult = null;
 let contactIds = [];
 let blocked = new Set();
@@ -151,6 +174,17 @@ function chatIdFor(a, b) { return [a, b].sort().join("_"); }
 function initial(name) { return (name || "?").trim().charAt(0).toUpperCase(); }
 function okUrl(u) { return typeof u === "string" && u.startsWith("https://res.cloudinary.com/"); }
 function prettySize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+
+// "Mere liye delete": message sirf is phone me chhupta he
+function getHidden() {
+  try { return new Set(JSON.parse(localStorage.getItem("hid_" + me.uid) || "[]")); }
+  catch (e) { return new Set(); }
+}
+function hideMsg(id) {
+  const s = getHidden(); s.add(id);
+  try { localStorage.setItem("hid_" + me.uid, JSON.stringify([...s])); } catch (e) {}
+  renderMsgs();
+}
 
 async function getProfile(uid) {
   if (profiles.has(uid)) return profiles.get(uid);
@@ -193,7 +227,7 @@ $("nameForm").addEventListener("submit", async (e) => {
   $("nameBtn").disabled = false;
 });
 
-// ---------- Main screen: search + chats ----------
+// ---------- Main screen: search + chats + stories ----------
 $("searchBox").addEventListener("submit", async (e) => {
   e.preventDefault();
   clearError();
@@ -227,7 +261,41 @@ function userRow(p) {
 
 async function renderList() {
   const token = ++renderToken;
+
+  // Stories: sirf meri aur chat-contacts ki
+  const byUser = {};
+  stories
+    .filter((s) => s.uid === me.uid || contactIds.includes(s.uid))
+    .forEach((s) => (byUser[s.uid] = byUser[s.uid] || []).push(s));
+  const storyUids = Object.keys(byUser);
+
+  const ps = await Promise.all(contactIds.map((id) => getProfile(id).catch(() => null)));
+  const sps = await Promise.all(storyUids.map((id) => getProfile(id).catch(() => null)));
+  if (token !== renderToken) return;
+
   const frag = document.createDocumentFragment();
+
+  const hs = document.createElement("div"); hs.className = "section"; hs.textContent = "Stories (24 ghante)";
+  frag.appendChild(hs);
+  const add = document.createElement("div"); add.className = "user";
+  const plus = document.createElement("div"); plus.className = "avatar"; plus.textContent = "+";
+  const addTxt = document.createElement("div"); addTxt.textContent = "Meri story lagao";
+  add.append(plus, addTxt);
+  add.addEventListener("click", () => {
+    if (!CLOUD_NAME || !UPLOAD_PRESET) { showError("Story ke liye pehle Cloudinary setup (config.js) karna padega."); return; }
+    $("storyInput").click();
+  });
+  frag.appendChild(add);
+  storyUids.forEach((uid, i) => {
+    const p = sps[i];
+    const r = document.createElement("div"); r.className = "user";
+    const a = document.createElement("div"); a.className = "avatar story"; a.textContent = initial(p && p.username);
+    const n = document.createElement("div");
+    n.textContent = (uid === me.uid ? "Meri story" : "@" + (p ? p.username : "")) + " (" + byUser[uid].length + ")";
+    r.append(a, n);
+    r.addEventListener("click", () => openStories(byUser[uid]));
+    frag.appendChild(r);
+  });
 
   if (searchResult) {
     const h = document.createElement("div"); h.className = "section"; h.textContent = "Search result";
@@ -238,8 +306,6 @@ async function renderList() {
 
   const h2 = document.createElement("div"); h2.className = "section"; h2.textContent = "Aapki chats";
   frag.appendChild(h2);
-  const ps = await Promise.all(contactIds.map((id) => getProfile(id).catch(() => null)));
-  if (token !== renderToken) return;
   const rows = ps.filter((p) => p && p.username);
   if (!rows.length) {
     const d = document.createElement("div"); d.className = "empty";
@@ -264,6 +330,12 @@ function enterMain() {
     blocked = new Set(snap.docs.map((x) => x.id));
     if (peer) updateChatBar();
   }, () => {});
+  if (unsubStories) unsubStories();
+  unsubStories = onSnapshot(
+    query(collection(db, "stories"), where("createdAt", ">", Timestamp.fromMillis(Date.now() - 86400000)), orderBy("createdAt", "asc")),
+    (snap) => { stories = snap.docs.map((x) => ({ ...x.data(), id: x.id })); if (!peer) renderList(); },
+    () => {}
+  );
   showMain();
 }
 
@@ -348,14 +420,16 @@ function renderBody(d, div) {
 
 function renderMsgs() {
   box.innerHTML = "";
-  if (!msgs.length) {
+  const hid = getHidden();
+  const shown = msgs.filter((d) => !hid.has(d.id));
+  if (!shown.length) {
     const d = document.createElement("div");
     d.className = "empty";
     d.textContent = "Abhi koi message nahi. Pehla message bhejo.";
     box.appendChild(d);
     return;
   }
-  msgs.forEach((d) => {
+  shown.forEach((d) => {
     const mine = d.uid === me.uid;
     const div = document.createElement("div");
     div.className = "msg" + (mine ? " me" : "");
@@ -376,6 +450,17 @@ function renderMsgs() {
         }
       });
       div.appendChild(del);
+    } else {
+      const hb = document.createElement("button");
+      hb.type = "button"; hb.className = "del"; hb.textContent = "Mere liye delete";
+      hb.addEventListener("click", () => {
+        if (hb.dataset.sure === "1") hideMsg(d.id);
+        else {
+          hb.dataset.sure = "1"; hb.textContent = "Pakka delete?";
+          setTimeout(() => { hb.dataset.sure = ""; hb.textContent = "Mere liye delete"; }, 3000);
+        }
+      });
+      div.appendChild(hb);
     }
     box.appendChild(div);
   });
@@ -462,6 +547,47 @@ $("fileInput").addEventListener("change", async () => {
   statusBox.style.display = "none";
 });
 
+// ---------- Story ----------
+function showStory() {
+  const s = sList[sIdx], b = $("storyBody");
+  b.innerHTML = "";
+  if (!s || !okUrl(s.url)) return;
+  const el = document.createElement(s.type === "video" ? "video" : "img");
+  el.src = s.url;
+  if (s.type === "video") { el.controls = true; el.autoplay = true; el.playsInline = true; }
+  b.appendChild(el);
+  const p = profiles.get(s.uid);
+  $("storyInfo").textContent = "@" + (p ? p.username : "") + "   " + (sIdx + 1) + "/" + sList.length;
+  $("storyDel").hidden = s.uid !== me.uid;
+}
+function openStories(l) { sList = l; sIdx = 0; $("storyView").hidden = false; showStory(); }
+function closeStory() { $("storyView").hidden = true; $("storyBody").innerHTML = ""; }
+
+$("storyNext").addEventListener("click", () => {
+  if (sIdx < sList.length - 1) { sIdx++; showStory(); } else closeStory();
+});
+$("storyClose").addEventListener("click", closeStory);
+$("storyDel").addEventListener("click", async () => {
+  const s = sList[sIdx];
+  if (!s) return;
+  try { await deleteDoc(doc(db, "stories", s.id)); closeStory(); }
+  catch (ex) { showError("Story delete nahi hui: " + ex.message); }
+});
+$("storyInput").addEventListener("change", async () => {
+  const f = $("storyInput").files[0];
+  $("storyInput").value = "";
+  if (!f) return;
+  clearError();
+  const kind = kindOf(f);
+  if (kind === "file") { showError("Story me sirf photo ya video lagegi."); return; }
+  if (f.size > (kind === "video" ? 50 : 10) * 1048576) { showError("File bahut badi he. Photo 10 MB, video 50 MB tak."); return; }
+  try {
+    const r = await uploadFile(f, (p) => { title.textContent = "Story upload " + p + "%"; });
+    await addDoc(collection(db, "stories"), { uid: me.uid, type: kind, url: r.secure_url, createdAt: serverTimestamp() });
+  } catch (ex) { showError("Story nahi lagi: " + ex.message); }
+  title.textContent = "Talks";
+});
+
 // ---------- Login state ----------
 onAuthStateChanged(auth, async (user) => {
   me = user;
@@ -486,8 +612,10 @@ onAuthStateChanged(auth, async (user) => {
     if (unsubContacts) { unsubContacts(); unsubContacts = null; }
     if (unsubBlocks) { unsubBlocks(); unsubBlocks = null; }
     if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
-    myProfile = null; peer = null; msgs = []; contactIds = []; searchResult = null; blocked = new Set(); profiles.clear();
+    if (unsubStories) { unsubStories(); unsubStories = null; }
+    myProfile = null; peer = null; msgs = []; stories = []; contactIds = []; searchResult = null; blocked = new Set(); profiles.clear();
     mainView.hidden = true; chatView.hidden = true; nameScreen.hidden = true; backBtn.hidden = true;
+    $("storyView").hidden = true;
     who.textContent = ""; title.textContent = "Talks";
     loginScreen.hidden = false;
   }
