@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talks - Chat</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Arial, sans-serif; background: #e5ddd5; display: flex; flex-direction: column; }
+  header { background: #075e54; color: #fff; padding: 14px 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  header span { font-weight: normal; font-size: 13px; opacity: .9; display: flex; align-items: center; gap: 10px; }
+  header button { background: rgba(255,255,255,.2); padding: 6px 12px; font-size: 13px; }
+  #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: 15px; word-wrap: break-word; background: #fff; align-self: flex-start; }
+  .msg.me { background: #dcf8c6; align-self: flex-end; }
+  .msg .name { font-size: 12px; color: #075e54; font-weight: bold; margin-bottom: 2px; }
+  .msg .time { font-size: 10px; color: #888; text-align: right; margin-top: 3px; }
+  form.send { display: flex; gap: 8px; padding: 8px; background: #f0f0f0; }
+  input[type=text] { flex: 1; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
+  button { background: #075e54; color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 16px; }
+  #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
+  #loginScreen { position: fixed; inset: 0; background: #075e54; display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
+  #loginScreen div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  #loginScreen h2 { color: #075e54; }
+  #loginScreen p { color: #555; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="loginScreen" hidden>
+  <div>
+    <h2>Talks</h2>
+    <p>Chat karne ke liye Google se login karo.</p>
+    <button id="loginBtn" type="button">Google se login karo</button>
+    <p id="loginErr" style="color:#900"></p>
+  </div>
+</div>
+
+<header>Talks <span><b id="who"></b><button id="logoutBtn" type="button">Logout</button></span></header>
+<div id="err"></div>
+<div id="messages"></div>
+<form class="send" id="form">
+  <input type="text" id="text" placeholder="Message likho..." autocomplete="off" maxlength="500">
+  <button type="submit">Send</button>
+</form>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZIHev-uepubHVdgP9kuWEDhwVKC4Xes8",
+  authDomain: "talks-d1752.firebaseapp.com",
+  projectId: "talks-d1752",
+  storageBucket: "talks-d1752.firebasestorage.app",
+  messagingSenderId: "975765048012",
+  appId: "1:975765048012:web:f6567d314200e6d07a9069",
+  measurementId: "G-EM4KJRTZR9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginScreen = document.getElementById("loginScreen");
+const loginErr = document.getElementById("loginErr");
+const who = document.getElementById("who");
+const box = document.getElementById("messages");
+const err = document.getElementById("err");
+
+let me = null;
+let lastDocs = [];
+let unsub = null;
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  loginErr.textContent = "";
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    loginErr.textContent = "Login nahi hua: " + e.message;
+  }
+});
+document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+function render() {
+  box.innerHTML = "";
+  lastDocs.forEach((d) => {
+    const div = document.createElement("div");
+    div.className = "msg" + (me && d.uid === me.uid ? " me" : "");
+    const n = document.createElement("div"); n.className = "name"; n.textContent = d.name;
+    const t = document.createElement("div"); t.textContent = d.text;
+    const tm = document.createElement("div"); tm.className = "time";
+    tm.textContent = d.createdAt ? d.createdAt.toDate().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
+    div.append(n, t, tm);
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function startListening() {
+  const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(200));
+  unsub = onSnapshot(q, (snap) => {
+    lastDocs = snap.docs.map((x) => x.data());
+    render();
+  }, (e) => {
+    err.style.display = "block";
+    err.textContent = "Error: " + e.message;
+  });
+}
+
+onAuthStateChanged(auth, (user) => {
+  me = user;
+  if (user) {
+    loginScreen.hidden = true;
+    who.textContent = user.displayName || user.email;
+    err.style.display = "none";
+    if (!unsub) startListening();
+  } else {
+    if (unsub) { unsub(); unsub = null; }
+    lastDocs = [];
+    render();
+    who.textContent = "";
+    loginScreen.hidden = false;
+  }
+});
+
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("text");
+  const text = input.value.trim();
+  if (!text || !me) return;
+  input.value = "";
+  try {
+    await addDoc(collection(db, "messages"), {
+      uid: me.uid,
+      name: me.displayName || "User",
+      text,
+      createdAt: serverTimestamp()
+    });
+  } catch (ex) {
+    err.style.display = "block";
+    err.textContent = "Send nahi hua: " + ex.message;
+  }
+});
+</script>
+</body>
+</html>
