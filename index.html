@@ -11,54 +11,74 @@
   header { background: #075e54; color: #fff; padding: 14px 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   header .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   header .left b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   header small { font-weight: normal; font-size: 13px; opacity: .9; }
   header button { background: rgba(255,255,255,.2); padding: 6px 12px; font-size: 13px; border-radius: 18px; }
   button { background: #075e54; color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 16px; }
   #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
   .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  #searchBox { padding: 10px; background: #f0f0f0; }
+  #searchBox { padding: 10px; background: #f0f0f0; display: flex; gap: 8px; }
   input[type=text] { width: 100%; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
-  #userList { flex: 1; overflow-y: auto; background: #fff; }
+  #list { flex: 1; overflow-y: auto; background: #fff; }
+  .section { padding: 10px 16px; font-size: 12px; color: #075e54; font-weight: bold; background: #f7f7f7; }
   .user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eee; cursor: pointer; }
   .user:active { background: #f3f3f3; }
+  .user .nm { display: flex; flex-direction: column; min-width: 0; }
+  .user .nm span { font-size: 13px; color: #666; }
   .avatar { width: 42px; height: 42px; border-radius: 50%; background: #075e54; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .empty { padding: 24px 16px; color: #666; text-align: center; font-size: 14px; }
+  .empty { padding: 20px 16px; color: #666; text-align: center; font-size: 14px; }
   #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .msg { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: 15px; word-wrap: break-word; background: #fff; align-self: flex-start; }
   .msg.me { background: #dcf8c6; align-self: flex-end; }
   .msg .time { font-size: 10px; color: #888; text-align: right; margin-top: 3px; }
   button.del { background: none; color: #b00020; padding: 2px 0; margin-top: 4px; font-size: 11px; border-radius: 0; display: block; margin-left: auto; }
   form.send { display: flex; gap: 8px; padding: 8px; background: #f0f0f0; }
-  #loginScreen { position: fixed; inset: 0; background: #075e54; display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
-  #loginScreen div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
-  #loginScreen h2 { color: #075e54; }
-  #loginScreen p { color: #555; font-size: 14px; }
+  .overlay { position: fixed; inset: 0; background: #075e54; display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
+  .overlay form, .overlay > div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .overlay h2 { color: #075e54; }
+  .overlay p { color: #555; font-size: 14px; }
+  .overlay input[type=text] { border: 1px solid #ccc; border-radius: 10px; }
+  .bad { color: #900; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="loginScreen" hidden>
+
+<div class="overlay" id="loginScreen" hidden>
   <div>
     <h2>Talks</h2>
     <p>Chat karne ke liye Google se login karo.</p>
     <button id="loginBtn" type="button">Google se login karo</button>
-    <p id="loginErr" style="color:#900"></p>
+    <p id="loginErr" class="bad"></p>
   </div>
 </div>
 
-<header id="topbar">
+<div class="overlay" id="nameScreen" hidden>
+  <form id="nameForm">
+    <h2>Apna username chuno</h2>
+    <p>Dost isi username se aapko dhundhenge. Chhote akshar (a-z), number aur _ chalega, 3 se 20 akshar. Baad me badal nahi sakte.</p>
+    <input type="text" id="nameInput" placeholder="jaise: araman_k" maxlength="20" autocomplete="off" autocapitalize="none">
+    <button type="submit" id="nameBtn">Save karo</button>
+    <p id="nameErr" class="bad"></p>
+  </form>
+</div>
+
+<header>
   <div class="left">
     <button id="backBtn" type="button" hidden>&larr;</button>
     <b id="title">Talks</b>
   </div>
-  <div><small id="who"></small> <button id="logoutBtn" type="button">Logout</button></div>
+  <div class="right"><small id="who"></small> <button id="logoutBtn" type="button">Logout</button></div>
 </header>
 <div id="err"></div>
 
-<div class="view" id="usersView" hidden>
-  <div id="searchBox"><input type="text" id="search" placeholder="Naam se dhundo..." autocomplete="off"></div>
-  <div id="userList"></div>
+<div class="view" id="mainView" hidden>
+  <form id="searchBox">
+    <input type="text" id="search" placeholder="Dost ka username likho..." autocomplete="off" autocapitalize="none">
+    <button type="submit">Search</button>
+  </form>
+  <div id="list"></div>
 </div>
 
 <div class="view" id="chatView" hidden>
@@ -73,7 +93,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
+import { getFirestore, collection, addDoc, deleteDoc, setDoc, getDoc, doc, writeBatch, query, orderBy, limit, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -91,20 +111,33 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
-const loginScreen = $("loginScreen"), loginErr = $("loginErr"), who = $("who"), err = $("err");
-const usersView = $("usersView"), chatView = $("chatView"), userList = $("userList");
-const box = $("messages"), title = $("title"), backBtn = $("backBtn");
+const loginScreen = $("loginScreen"), nameScreen = $("nameScreen"), loginErr = $("loginErr"), nameErr = $("nameErr");
+const who = $("who"), err = $("err"), mainView = $("mainView"), chatView = $("chatView");
+const list = $("list"), box = $("messages"), title = $("title"), backBtn = $("backBtn");
 
 let me = null;
-let allUsers = [];
+let myProfile = null;
 let peer = null;
-let unsubUsers = null;
+let unsubContacts = null;
 let unsubMsgs = null;
 let msgs = [];
+let searchResult = null;   // { profile } or { message }
+let contactIds = [];
+const profiles = new Map();
+let renderToken = 0;
 
 function showError(text) { err.style.display = "block"; err.textContent = text; }
+function clearError() { err.style.display = "none"; }
 function chatIdFor(a, b) { return [a, b].sort().join("_"); }
 function initial(name) { return (name || "?").trim().charAt(0).toUpperCase(); }
+
+async function getProfile(uid) {
+  if (profiles.has(uid)) return profiles.get(uid);
+  const s = await getDoc(doc(db, "users", uid));
+  const p = s.exists() ? s.data() : null;
+  if (p) profiles.set(uid, p);
+  return p;
+}
 
 $("loginBtn").addEventListener("click", async () => {
   loginErr.textContent = "";
@@ -112,57 +145,133 @@ $("loginBtn").addEventListener("click", async () => {
   catch (e) { loginErr.textContent = "Login nahi hua: " + e.message; }
 });
 $("logoutBtn").addEventListener("click", () => signOut(auth));
-backBtn.addEventListener("click", showUsers);
-$("search").addEventListener("input", renderUsers);
+backBtn.addEventListener("click", showMain);
 
-function showUsers() {
+// ---------- Username chunna ----------
+$("nameForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  nameErr.textContent = "";
+  const u = $("nameInput").value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) {
+    nameErr.textContent = "Username me sirf a-z, 0-9 aur _ chalega (3 se 20 akshar).";
+    return;
+  }
+  $("nameBtn").disabled = true;
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "usernames", u), { uid: me.uid });
+    batch.set(doc(db, "users", me.uid), {
+      uid: me.uid,
+      name: me.displayName || "User",
+      photo: me.photoURL || "",
+      username: u,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    await batch.commit();
+    myProfile = { uid: me.uid, name: me.displayName || "User", photo: me.photoURL || "", username: u };
+    profiles.set(me.uid, myProfile);
+    nameScreen.hidden = true;
+    enterMain();
+  } catch (ex) {
+    nameErr.textContent = "Ye username le liya gaya he ya save nahi hua. Doosra try karo.";
+  }
+  $("nameBtn").disabled = false;
+});
+
+// ---------- Main screen: search + chats ----------
+$("searchBox").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+  const u = $("search").value.trim().toLowerCase().replace(/^@/, "");
+  if (!u) { searchResult = null; renderList(); return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) { searchResult = { message: "Username galat he. Poora username likho." }; renderList(); return; }
+  try {
+    const s = await getDoc(doc(db, "usernames", u));
+    if (!s.exists()) { searchResult = { message: "Is username ka koi nahi mila." }; }
+    else if (s.data().uid === me.uid) { searchResult = { message: "Ye aapka apna username he." }; }
+    else {
+      const p = await getProfile(s.data().uid);
+      searchResult = p ? { profile: p } : { message: "Is username ka koi nahi mila." };
+    }
+  } catch (ex) { searchResult = { message: "Search nahi hua: " + ex.message }; }
+  renderList();
+});
+
+function userRow(p) {
+  const row = document.createElement("div");
+  row.className = "user";
+  const av = document.createElement("div");
+  av.className = "avatar";
+  if (p.photo) { const im = document.createElement("img"); im.src = p.photo; im.alt = ""; im.referrerPolicy = "no-referrer"; av.appendChild(im); }
+  else av.textContent = initial(p.name);
+  const nm = document.createElement("div"); nm.className = "nm";
+  const a = document.createElement("div"); a.textContent = p.name || "User";
+  const b = document.createElement("span"); b.textContent = "@" + p.username;
+  nm.append(a, b);
+  row.append(av, nm);
+  row.addEventListener("click", () => openChat(p));
+  return row;
+}
+
+async function renderList() {
+  const token = ++renderToken;
+  const frag = document.createDocumentFragment();
+
+  if (searchResult) {
+    const h = document.createElement("div"); h.className = "section"; h.textContent = "Search result";
+    frag.appendChild(h);
+    if (searchResult.profile) frag.appendChild(userRow(searchResult.profile));
+    else { const d = document.createElement("div"); d.className = "empty"; d.textContent = searchResult.message; frag.appendChild(d); }
+  }
+
+  const h2 = document.createElement("div"); h2.className = "section"; h2.textContent = "Aapki chats";
+  frag.appendChild(h2);
+  const ps = await Promise.all(contactIds.map((id) => getProfile(id).catch(() => null)));
+  if (token !== renderToken) return;
+  const rows = ps.filter(Boolean);
+  if (!rows.length) {
+    const d = document.createElement("div"); d.className = "empty";
+    d.textContent = "Abhi koi chat nahi. Upar dost ka username likhkar Search karo.";
+    frag.appendChild(d);
+  } else rows.forEach((p) => frag.appendChild(userRow(p)));
+
+  list.innerHTML = "";
+  list.appendChild(frag);
+}
+
+function enterMain() {
+  who.textContent = "@" + myProfile.username;
+  if (unsubContacts) unsubContacts();
+  unsubContacts = onSnapshot(
+    query(collection(db, "users", me.uid, "contacts"), orderBy("lastAt", "desc"), limit(100)),
+    (snap) => { contactIds = snap.docs.map((x) => x.id); if (!peer) renderList(); },
+    (e) => showError("Error: " + e.message)
+  );
+  showMain();
+}
+
+function showMain() {
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
   peer = null; msgs = [];
   chatView.hidden = true;
-  usersView.hidden = false;
+  mainView.hidden = false;
   backBtn.hidden = true;
   title.textContent = "Talks";
-  err.style.display = "none";
-  renderUsers();
+  clearError();
+  renderList();
 }
 
-function renderUsers() {
-  const term = $("search").value.trim().toLowerCase();
-  const list = allUsers.filter((u) => u.uid !== me.uid && (u.name || "").toLowerCase().includes(term));
-  userList.innerHTML = "";
-  if (!list.length) {
-    const d = document.createElement("div");
-    d.className = "empty";
-    d.textContent = term ? "Is naam ka koi nahi mila." : "Abhi koi aur login nahi hua. Dost ko link bhejo, wo login karega to yahan dikhega.";
-    userList.appendChild(d);
-    return;
-  }
-  list.forEach((u) => {
-    const row = document.createElement("div");
-    row.className = "user";
-    const av = document.createElement("div");
-    av.className = "avatar";
-    if (u.photo) { const im = document.createElement("img"); im.src = u.photo; im.alt = ""; im.referrerPolicy = "no-referrer"; av.appendChild(im); }
-    else av.textContent = initial(u.name);
-    const nm = document.createElement("div");
-    nm.textContent = u.name || "User";
-    row.append(av, nm);
-    row.addEventListener("click", () => openChat(u));
-    userList.appendChild(row);
-  });
-}
-
-function openChat(u) {
-  peer = u;
-  usersView.hidden = true;
+// ---------- Chat ----------
+function openChat(p) {
+  peer = p;
+  mainView.hidden = true;
   chatView.hidden = false;
   backBtn.hidden = false;
-  title.textContent = u.name || "User";
-  err.style.display = "none";
+  title.textContent = (p.name || "User") + " (@" + p.username + ")";
+  clearError();
   msgs = [];
   renderMsgs();
-  const cid = chatIdFor(me.uid, u.uid);
-  const q = query(collection(db, "chats", cid, "messages"), orderBy("createdAt", "asc"), limit(300));
+  const q = query(collection(db, "chats", chatIdFor(me.uid, p.uid), "messages"), orderBy("createdAt", "asc"), limit(300));
   unsubMsgs = onSnapshot(q, (snap) => {
     msgs = snap.docs.map((x) => ({ ...x.data(), id: x.id }));
     renderMsgs();
@@ -205,34 +314,6 @@ function renderMsgs() {
   box.scrollTop = box.scrollHeight;
 }
 
-onAuthStateChanged(auth, async (user) => {
-  me = user;
-  if (user) {
-    loginScreen.hidden = true;
-    who.textContent = user.displayName || "";
-    try {
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        name: user.displayName || "User",
-        photo: user.photoURL || "",
-        lastLogin: serverTimestamp()
-      }, { merge: true });
-    } catch (e) { showError("Profile save nahi hua: " + e.message); }
-    unsubUsers = onSnapshot(query(collection(db, "users"), orderBy("name")), (snap) => {
-      allUsers = snap.docs.map((x) => x.data());
-      if (!peer) renderUsers();
-    }, (e) => showError("Error: " + e.message));
-    showUsers();
-  } else {
-    if (unsubUsers) { unsubUsers(); unsubUsers = null; }
-    if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
-    allUsers = []; peer = null; msgs = [];
-    usersView.hidden = true; chatView.hidden = true; backBtn.hidden = true;
-    who.textContent = "";
-    loginScreen.hidden = false;
-  }
-});
-
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const input = $("text");
@@ -241,11 +322,37 @@ $("form").addEventListener("submit", async (e) => {
   input.value = "";
   try {
     await addDoc(collection(db, "chats", chatIdFor(me.uid, peer.uid), "messages"), {
-      uid: me.uid,
-      text,
-      createdAt: serverTimestamp()
+      uid: me.uid, text, createdAt: serverTimestamp()
     });
-  } catch (ex) { showError("Send nahi hua: " + ex.message); }
+  } catch (ex) { showError("Send nahi hua: " + ex.message); return; }
+  // Dono ki chat list me ye chat jod do
+  setDoc(doc(db, "users", me.uid, "contacts", peer.uid), { uid: peer.uid, lastAt: serverTimestamp() }, { merge: true }).catch(() => {});
+  setDoc(doc(db, "users", peer.uid, "contacts", me.uid), { uid: me.uid, lastAt: serverTimestamp() }, { merge: true }).catch(() => {});
+});
+
+// ---------- Login state ----------
+onAuthStateChanged(auth, async (user) => {
+  me = user;
+  if (user) {
+    loginScreen.hidden = true;
+    try {
+      const s = await getDoc(doc(db, "users", user.uid));
+      if (s.exists() && s.data().username) {
+        myProfile = s.data();
+        profiles.set(user.uid, myProfile);
+        enterMain();
+      } else {
+        nameScreen.hidden = false;
+      }
+    } catch (e) { showError("Error: " + e.message); }
+  } else {
+    if (unsubContacts) { unsubContacts(); unsubContacts = null; }
+    if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+    myProfile = null; peer = null; msgs = []; contactIds = []; searchResult = null; profiles.clear();
+    mainView.hidden = true; chatView.hidden = true; nameScreen.hidden = true; backBtn.hidden = true;
+    who.textContent = ""; title.textContent = "Talks";
+    loginScreen.hidden = false;
+  }
 });
 </script>
 </body>
