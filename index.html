@@ -12,6 +12,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow-x: hidden; }
   body { font-family: Arial, sans-serif; background: #e5ddd5; display: flex; flex-direction: column; }
+  body.priv { filter: blur(18px); }
   header { background: var(--pri); color: #fff; padding: 14px 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   header .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   header .left b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -21,19 +22,22 @@
   button { background: var(--pri); color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 16px; }
   button.alt { background: #ddd; color: #333; }
   #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
+  #offline { background: #fff3cd; color: #7a5b00; padding: 6px 12px; font-size: 13px; text-align: center; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 8px 16px; border-radius: 18px; font-size: 13px; z-index: 70; max-width: 90%; text-align: center; }
   .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   #searchBox { padding: 10px; background: #f0f0f0; display: flex; gap: 8px; }
   #searchBox input[type=text] { flex: 1; min-width: 0; width: auto; }
   #searchBox button { flex-shrink: 0; }
   #tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: #f0f0f0; }
   #tools button { background: #fff; color: var(--pri); border: 1px solid #ccd; padding: 6px 10px; font-size: 12px; }
-  input[type=text] { width: 100%; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
+  input[type=text], input[type=password] { width: 100%; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
   #list { flex: 1; overflow-y: auto; background: #fff; }
   .section { padding: 10px 16px; font-size: 12px; color: var(--pri); font-weight: bold; background: #f7f7f7; }
   .user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 16px; }
   .user:active { background: #f3f3f3; }
-  .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--pri); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+  .avatar { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--pri); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar .dot { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: #25d366; border: 2px solid #fff; }
   .avatar.big { width: 84px; height: 84px; font-size: 32px; margin: 0 auto; }
   .avatar.story { outline: 3px solid #25d366; outline-offset: 2px; }
   .mid { flex: 1; min-width: 0; }
@@ -46,13 +50,21 @@
   #chatBar .bio { margin-right: auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #chatBar button { background: none; color: #b00020; padding: 6px 8px; font-size: 13px; border-radius: 0; }
   #chatBar button.srch { color: var(--pri); }
+  #selBar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #fff3cd; font-size: 14px; }
+  #selBar span { flex: 1; }
+  #selBar button { padding: 6px 12px; font-size: 13px; }
   #loadOld { background: #f0f0f0; color: var(--pri); border-radius: 0; padding: 6px; font-size: 13px; width: 100%; }
-  #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  #msgWrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #messages { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  #downBtn { position: absolute; right: 14px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  #downN { position: absolute; top: -6px; right: -4px; background: #25d366; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; }
   .dsep { align-self: center; background: rgba(0,0,0,.12); border-radius: 10px; padding: 2px 10px; font-size: 12px; color: #444; }
   .edited { font-size: 10px; opacity: .7; margin-left: 4px; }
   .fwd { font-size: 11px; font-style: italic; color: #888; margin-bottom: 3px; }
-  .msg { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: var(--fs); word-wrap: break-word; background: #fff; align-self: flex-start; }
+  .msg { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: var(--fs); word-wrap: break-word; background: #fff; align-self: flex-start; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .1s; }
   .msg.me { background: #dcf8c6; align-self: flex-end; }
+  .msg.sel { outline: 3px solid #25d366; }
+  .msg.hl { outline: 3px solid #f4b400; }
   .msg .time { font-size: 10px; color: #888; text-align: right; margin-top: 3px; }
   .msg .tick { color: #888; margin-left: 3px; }
   .msg .tick.seen { color: #1da1f2; }
@@ -61,15 +73,13 @@
   .msg a.file { color: var(--pri); word-break: break-all; font-weight: bold; }
   .msg a.lnk { color: #1a73e8; word-break: break-all; }
   .msg .fsize { font-size: 11px; color: #777; }
-  .quote { background: rgba(0,0,0,.07); border-left: 3px solid var(--pri); border-radius: 4px; padding: 4px 8px; margin-bottom: 5px; font-size: 12px; color: #444; }
+  .quote { background: rgba(0,0,0,.07); border-left: 3px solid var(--pri); border-radius: 4px; padding: 4px 8px; margin-bottom: 5px; font-size: 12px; color: #444; cursor: pointer; }
   .quote b { display: block; color: var(--pri); font-size: 11px; }
   .reacts { margin-top: 4px; font-size: 13px; }
   .reacts span { background: rgba(0,0,0,.08); border-radius: 10px; padding: 1px 6px; margin-right: 4px; }
-  .acts { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
-  .acts button { background: none; color: var(--pri); padding: 2px 0; font-size: 11px; border-radius: 0; }
-  .acts button.red { color: #b00020; }
-  .picker { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .picker button { background: #fff; padding: 4px 6px; font-size: 20px; border-radius: 8px; border: 1px solid #ddd; }
+  .poll b { display: block; margin-bottom: 6px; }
+  .poll button { display: block; width: 100%; text-align: left; background: rgba(0,0,0,.08); color: inherit; border-radius: 8px; padding: 7px 10px; font-size: 14px; margin-top: 4px; }
+  .poll button.mine { background: var(--pri); color: #fff; }
   #typing { padding: 2px 12px; font-size: 12px; color: var(--pri); background: #f0f0f0; }
   #status { padding: 6px 12px; font-size: 13px; color: var(--pri); background: #f0f0f0; display: none; }
   #replyBar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #e9f3ef; font-size: 13px; color: #333; border-left: 4px solid var(--pri); }
@@ -85,8 +95,15 @@
   .overlay form, .overlay > div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   .overlay h2 { color: var(--pri); }
   .overlay p { color: #555; font-size: 14px; }
-  .overlay input[type=text] { border: 1px solid #ccc; border-radius: 10px; }
+  .overlay input[type=text], .overlay input[type=password] { border: 1px solid #ccc; border-radius: 10px; text-align: center; }
+  #lockScreen { z-index: 60; }
   .bad { color: #900; }
+  #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 40; display: flex; align-items: flex-end; }
+  #sheetBox { background: #fff; width: 100%; border-radius: 16px 16px 0 0; max-height: 75vh; overflow-y: auto; padding: 8px 0 14px; }
+  #sheetBox button { display: block; width: 100%; text-align: left; background: none; color: #222; border-radius: 0; padding: 14px 20px; font-size: 16px; border-bottom: 1px solid #eee; }
+  #sheetBox button.red { color: #b00020; }
+  #sheetBox .erow { display: flex; justify-content: space-around; padding: 6px 10px 10px; border-bottom: 1px solid #eee; }
+  #sheetBox .erow button { width: auto; border: none; padding: 4px 8px; font-size: 28px; }
   #storyView { position: fixed; inset: 0; background: #000; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
   #storyBody { max-width: 100%; }
   #storyBody img, #storyBody video { max-width: 100vw; max-height: 55vh; display: block; }
@@ -99,32 +116,56 @@
   #storyReacts button { background: #333; padding: 4px 8px; font-size: 20px; }
   #imgView { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 30; display: flex; align-items: center; justify-content: center; }
   #imgView img { max-width: 100%; max-height: 100%; }
+  #galView { position: fixed; inset: 0; background: #111; z-index: 25; overflow-y: auto; padding: 10px; }
+  #galView .gtop { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 6px 4px 10px; }
+  #galGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  #galGrid img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: zoom-in; }
 
   /* Dark mode */
   body.dark { background: #0b141a; }
   body.dark #list, body.dark .user { background: #111b21; color: #e9edef; }
   body.dark .user { border-bottom-color: #222d34; }
+  body.dark .avatar .dot { border-color: #111b21; }
   body.dark .section { background: #1f2c34; color: #25d366; }
   body.dark #searchBox, body.dark #tools, body.dark form.send, body.dark #chatBar, body.dark #typing, body.dark #status, body.dark #emojiRow { background: #1f2c34; }
   body.dark #chatBar { color: #8696a0; }
   body.dark #chatBar button.srch, body.dark #loadOld { color: #53bdeb; }
   body.dark #loadOld { background: #1f2c34; }
+  body.dark #selBar { background: #3a3320; color: #e9edef; }
+  body.dark #offline { background: #3a3320; color: #f4d27a; }
   body.dark .dsep { color: #ccc; }
   body.dark #tools button { background: #2a3942; color: #e9edef; border-color: #2a3942; }
-  body.dark input[type=text] { background: #2a3942; color: #e9edef; }
+  body.dark input[type=text], body.dark input[type=password] { background: #2a3942; color: #e9edef; }
   body.dark .msg { background: #202c33; color: #e9edef; }
   body.dark .msg.me { background: #005c4b; }
   body.dark .msg a.lnk { color: #53bdeb; }
   body.dark .msg .time, body.dark .prev, body.dark .rt, body.dark .empty { color: #8696a0; }
   body.dark .quote { background: rgba(255,255,255,.08); color: #ccc; }
-  body.dark .quote b, body.dark .acts button, body.dark .msg a.file { color: #53bdeb; }
-  body.dark .acts button.red { color: #ff7b8a; }
+  body.dark .quote b, body.dark .msg a.file { color: #53bdeb; }
+  body.dark .poll button { background: rgba(255,255,255,.1); }
+  body.dark .poll button.mine { background: var(--pri); }
   body.dark #replyBar { background: #1b2a30; color: #e9edef; }
-  body.dark .picker button, body.dark #emojiRow button { background: #2a3942; border-color: #2a3942; }
+  body.dark #emojiRow button { background: #2a3942; }
+  body.dark #sheetBox { background: #1f2c34; }
+  body.dark #sheetBox button { color: #e9edef; border-bottom-color: #2a3942; }
+  body.dark #sheetBox button.red { color: #ff7b8a; }
+  body.dark #sheetBox .erow { border-bottom-color: #2a3942; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+
+<div class="overlay" id="lockScreen" hidden>
+  <form id="lockForm">
+    <h2>🔒 Talks</h2>
+    <p>App khulne ke liye PIN daalo.</p>
+    <input type="password" id="lockIn" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN">
+    <button type="submit">Unlock</button>
+    <button type="button" id="lockForgot" class="alt">PIN bhool gaye</button>
+    <p id="lockErr" class="bad"></p>
+  </form>
+</div>
+<script>try { if (localStorage.getItem("talks_pin")) document.getElementById("lockScreen").hidden = false; } catch (e) {}</script>
 
 <div class="overlay" id="loginScreen" hidden>
   <div>
@@ -166,6 +207,8 @@
   <div class="right"><small id="who"></small> <button id="logoutBtn" type="button">Logout</button></div>
 </header>
 <div id="err"></div>
+<div id="offline" hidden>📴 Internet nahi he. Purani chats dikh rahi hain, naye message net aane par jayenge.</div>
+<div id="toast" hidden></div>
 
 <input type="file" id="storyInput" accept="image/*,video/*" hidden>
 <div id="storyView" hidden>
@@ -183,6 +226,11 @@
 </div>
 
 <div id="imgView" hidden><img id="imgBig" alt=""></div>
+<div id="galView" hidden>
+  <div class="gtop"><b id="galTitle">Photos</b><button id="galClose" type="button" class="alt">Band</button></div>
+  <div id="galGrid"></div>
+</div>
+<div id="sheet" hidden><div id="sheetBox"></div></div>
 
 <div class="view" id="mainView" hidden>
   <form id="searchBox">
@@ -196,20 +244,26 @@
     <button id="themeBtn" type="button">🎨 Theme</button>
     <button id="wallBtn" type="button">🖼 Wallpaper</button>
     <button id="fontBtn" type="button">Aa Font</button>
+    <button id="lockBtn" type="button">🔒 App lock</button>
+    <button id="privBtn" type="button">🛡 Privacy blur</button>
   </div>
   <div id="list"></div>
 </div>
 
 <div class="view" id="chatView" hidden>
   <div id="chatBar"></div>
+  <div id="selBar" hidden><span id="selN"></span><button id="selDel" type="button">Delete</button><button id="selX" type="button" class="alt">Cancel</button></div>
   <button id="loadOld" type="button" hidden>Purane messages dekho</button>
-  <div id="messages"></div>
+  <div id="msgWrap">
+    <div id="messages"></div>
+    <button id="downBtn" type="button" hidden>⬇<span id="downN" hidden></span></button>
+  </div>
   <div id="typing" hidden></div>
   <div id="status"></div>
   <div id="replyBar" hidden><span id="replyTxt"></span><button id="replyX" type="button">✕</button></div>
   <div id="emojiRow" hidden></div>
   <form class="send" id="form">
-    <button class="attach" id="attachBtn" type="button" aria-label="File bhejo">
+    <button class="attach" id="attachBtn" type="button" aria-label="Attach">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
     </button>
     <button class="attach" id="emojiBtn" type="button" aria-label="Emoji">😀</button>
@@ -224,7 +278,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, setDoc, getDoc, getDocs, updateDoc, deleteField, increment, doc, writeBatch, query, orderBy, limit, where, Timestamp, onSnapshot, serverTimestamp }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, deleteDoc, setDoc, getDoc, getDocs, updateDoc, deleteField, increment, doc, writeBatch, query, orderBy, limit, where, Timestamp, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // File bhejne ke liye config.js (Cloudinary). Na ho to bhi app chalega.
@@ -244,7 +298,11 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+// Offline mode: purani chats phone me save rehti hain
+let db;
+try {
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) { db = getFirestore(app); }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
@@ -261,7 +319,8 @@ let unsubContacts = null;
 let unsubBlocks = null;
 let unsubMsgs = null;
 let unsubStories = null;
-let unsubPeer = null;
+const unsubUsers = new Map();
+const presence = new Map();
 let msgs = [];
 let stories = [];
 let sList = [], sIdx = 0;
@@ -280,15 +339,18 @@ let typingTimer = null;
 let lastTypingWrite = 0;
 let chatQ = "";
 let starOnly = false;
-let moreOpen = false;
 let showArch = false;
-let lastFlags = "";
 let msgLimit = 100;
 let peerSeen = 0;
 let rec = null, chunks = [];
 let chatLoaded = false, lastBeepId = null;
 let pfPhotoUrl = "";
 let actx = null;
+let selMode = false, selected = new Set();
+let newBelow = 0;
+let lockedOpen = false;
+let hiddenAt = 0;
+let listTimer = null, toastTimer = null;
 
 const EMO = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const EMOJIS = ["😀", "😂", "😍", "😎", "🥰", "😢", "😮", "🙏", "👍", "❤️", "🔥", "🎉"];
@@ -303,18 +365,22 @@ let themeI = (+lsGet("talks_theme", 0) || 0) % THEMES.length;
 let wallI = (+lsGet("talks_wall", 0) || 0) % WALLS.length;
 let fontI = (+lsGet("talks_font", 1) || 0) % FONTS.length;
 let soundOn = lsGet("talks_sound", "1") === "1";
+let privOn = lsGet("talks_priv", "0") === "1";
 
 function showError(text) { err.style.display = "block"; err.textContent = text; }
 function clearError() { err.style.display = "none"; }
 function flash(text) {
-  statusBox.style.display = "block"; statusBox.textContent = text;
-  setTimeout(() => { statusBox.style.display = "none"; }, 2500);
+  const t = $("toast");
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2500);
 }
 function chatIdFor(a, b) { return [a, b].sort().join("_"); }
 function initial(name) { return (name || "?").trim().charAt(0).toUpperCase(); }
 function okUrl(u) { return typeof u === "string" && u.startsWith("https://res.cloudinary.com/"); }
 function prettySize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
 function myContact(uid) { return doc(db, "users", me.uid, "contacts", uid); }
+function msgRef(id) { return doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", id); }
 function previewOf(kind, text) {
   if (kind === "image") return "📷 Photo";
   if (kind === "video") return "🎥 Video";
@@ -344,15 +410,45 @@ function dayLabel(d) {
   if (d.toDateString() === y.toDateString()) return "Kal";
   return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
-function fillAvatar(el, p) {
+function isOnline(uid) { const t = presence.get(uid) || 0; return t && Date.now() - t < 90000; }
+function fillAvatar(el, p, dot) {
   el.innerHTML = "";
   if (p && okUrl(p.photo)) {
     const im = document.createElement("img"); im.src = p.photo; im.alt = ""; el.appendChild(im);
-  } else el.textContent = initial(p && p.username);
+  } else el.appendChild(document.createTextNode(initial(p && p.username)));
+  if (dot && p && isOnline(p.uid)) { const d = document.createElement("span"); d.className = "dot"; el.appendChild(d); }
 }
 function getDraft(uid) { return lsGet("draft_" + me.uid + "_" + uid, ""); }
+function schedList() {
+  clearTimeout(listTimer);
+  listTimer = setTimeout(() => { if (me && myProfile && !peer) renderList(); }, 300);
+}
 
-// ---------- Look: dark / theme / wallpaper / font / sound ----------
+// ---------- Bottom sheet (long-press menu, attach menu, chat menu) ----------
+function showSheet(items, emo) {
+  const b = $("sheetBox"); b.innerHTML = "";
+  if (emo) {
+    const r = document.createElement("div"); r.className = "erow";
+    EMO.forEach((e) => {
+      const x = document.createElement("button"); x.type = "button"; x.textContent = e;
+      x.addEventListener("click", () => { hideSheet(); emo(e); });
+      r.appendChild(x);
+    });
+    b.appendChild(r);
+  }
+  items.forEach((it) => {
+    if (!it) return;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = it.label;
+    if (it.red) x.className = "red";
+    x.addEventListener("click", () => { hideSheet(); it.fn(); });
+    b.appendChild(x);
+  });
+  $("sheet").hidden = false;
+}
+function hideSheet() { $("sheet").hidden = true; }
+$("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") hideSheet(); });
+
+// ---------- Look: dark / theme / wallpaper / font / sound / privacy ----------
 function applyLook() {
   const r = document.documentElement.style;
   r.setProperty("--pri", THEMES[themeI]);
@@ -361,6 +457,8 @@ function applyLook() {
   box.style.background = (!darkOn && WALLS[wallI]) ? WALLS[wallI] : "";
   $("darkBtn").textContent = darkOn ? "☀️ Light mode" : "🌙 Dark mode";
   $("soundBtn").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+  $("privBtn").textContent = privOn ? "🛡 Privacy blur: on" : "🛡 Privacy blur: off";
+  $("lockBtn").textContent = lsGet("talks_pin", "") ? "🔒 App lock: on" : "🔒 App lock: off";
   document.querySelector('meta[name="theme-color"]').content = darkOn ? "#1f2c34" : THEMES[themeI];
 }
 applyLook();
@@ -369,6 +467,10 @@ $("themeBtn").addEventListener("click", () => { themeI = (themeI + 1) % THEMES.l
 $("wallBtn").addEventListener("click", () => { wallI = (wallI + 1) % WALLS.length; lsSet("talks_wall", wallI); applyLook(); });
 $("fontBtn").addEventListener("click", () => { fontI = (fontI + 1) % FONTS.length; lsSet("talks_font", fontI); applyLook(); });
 $("soundBtn").addEventListener("click", () => { soundOn = !soundOn; lsSet("talks_sound", soundOn ? "1" : "0"); applyLook(); });
+$("privBtn").addEventListener("click", () => {
+  privOn = !privOn; lsSet("talks_priv", privOn ? "1" : "0"); applyLook();
+  flash(privOn ? "App background me jaye to screen blur ho jayegi." : "Privacy blur band.");
+});
 
 document.addEventListener("click", () => {
   try {
@@ -386,7 +488,90 @@ function beep() {
   } catch (e) {}
 }
 
-// ---------- Notification (app khula ho ya background me ho tab) ----------
+// Screenshot: browser me roka nahi ja sakta, sirf desktop par PrintScreen key ka warning
+document.addEventListener("keyup", (e) => {
+  if (e.key === "PrintScreen") flash("⚠ Screenshot se samne wale ki privacy ka dhyan rakho.");
+});
+
+// ---------- Offline banner ----------
+function updOnline() { $("offline").hidden = navigator.onLine; }
+window.addEventListener("online", updOnline);
+window.addEventListener("offline", updOnline);
+updOnline();
+
+// ---------- App lock (PIN) ----------
+async function sha(s) {
+  try {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("talks:" + s));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return "p" + btoa(unescape(encodeURIComponent(s))); }
+}
+function pinSet() { return !!lsGet("talks_pin", ""); }
+async function verifyPin(msg) {
+  const h = lsGet("talks_pin", "");
+  if (!h) return true;
+  const p = prompt(msg || "PIN daalo");
+  if (p === null) return false;
+  if ((await sha(p.trim())) === h) return true;
+  showError("PIN galat he.");
+  return false;
+}
+function showLock() {
+  if (!pinSet()) return;
+  lockedOpen = false;
+  $("lockIn").value = ""; $("lockErr").textContent = "";
+  $("lockScreen").hidden = false;
+  setTimeout(() => $("lockIn").focus(), 50);
+}
+$("lockForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if ((await sha($("lockIn").value.trim())) === lsGet("talks_pin", "")) { $("lockScreen").hidden = true; $("lockIn").value = ""; }
+  else { $("lockErr").textContent = "PIN galat he."; $("lockIn").value = ""; }
+});
+$("lockForgot").addEventListener("click", () => {
+  if (!confirm("PIN hatane ke liye aap logout honge aur dobara Google se login karna padega. Aage badhe?")) return;
+  lsSet("talks_pin", ""); $("lockScreen").hidden = true; applyLook();
+  signOut(auth);
+});
+$("lockBtn").addEventListener("click", async () => {
+  if (pinSet()) {
+    if (await verifyPin("App lock band karne ke liye PIN daalo")) { lsSet("talks_pin", ""); applyLook(); flash("App lock band."); }
+    return;
+  }
+  const a = (prompt("Naya PIN banao (4 se 8 number)") || "").trim();
+  if (!a) return;
+  if (!/^\d{4,8}$/.test(a)) { showError("PIN 4 se 8 number ka hona chahiye."); return; }
+  const b = (prompt("PIN dobara likho") || "").trim();
+  if (a !== b) { showError("PIN match nahi hua."); return; }
+  lsSet("talks_pin", await sha(a)); applyLook(); flash("App lock on ho gaya.");
+});
+
+// Chat lock: locked chats list me chhup jati hain
+function getLocked() {
+  try { return new Set(JSON.parse(localStorage.getItem("lockc_" + me.uid) || "[]")); }
+  catch (e) { return new Set(); }
+}
+function saveLocked(s) { lsSet("lockc_" + me.uid, JSON.stringify([...s])); }
+async function toggleChatLock() {
+  if (!pinSet()) { showError("Pehle main screen par 🔒 App lock (PIN) set karo."); return; }
+  const s = getLocked();
+  if (s.has(peer.uid)) {
+    if (!(await verifyPin("Chat unlock karne ke liye PIN daalo"))) return;
+    s.delete(peer.uid); saveLocked(s); flash("Chat unlock ho gayi.");
+  } else {
+    s.add(peer.uid); saveLocked(s); flash("Chat lock ho gayi.");
+    showMain();
+  }
+}
+async function enterChat(p) {
+  if (getLocked().has(p.uid) && !lockedOpen) {
+    if (!(await verifyPin("Ye chat locked he. PIN daalo"))) return;
+    lockedOpen = true;
+  }
+  openChat(p);
+}
+
+// ---------- Notification ----------
 function updateNotifBtn() {
   const b = $("notifBtn");
   if (!("Notification" in window)) { b.hidden = true; return; }
@@ -400,24 +585,24 @@ $("notifBtn").addEventListener("click", async () => {
 });
 async function notify(uid, d) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const p = await getProfile(uid).catch(() => null);
-  const t = "@" + (p ? p.username : "naya message");
-  const opts = { body: d.lastText || "Naya message", icon: "icon.svg", tag: "talks-" + uid };
+  const locked = getLocked().has(uid);
+  const p = locked ? null : await getProfile(uid).catch(() => null);
+  const t = locked ? "Talks" : "@" + (p ? p.username : "naya message");
+  const opts = { body: locked ? "Naya message" : (d.lastText || "Naya message"), icon: "icon.svg", tag: "talks-" + uid };
   try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(t, opts); }
   catch (e) { try { new Notification(t, opts); } catch (_) {} }
 }
 
-// "Mere liye delete": message sirf is phone me chhupta he
+// "Mere liye delete" aur Stars: sirf is phone me
 function getHidden() {
   try { return new Set(JSON.parse(localStorage.getItem("hid_" + me.uid) || "[]")); }
   catch (e) { return new Set(); }
 }
-function hideMsg(id) {
-  const s = getHidden(); s.add(id);
+function hideMsgs(ids) {
+  const s = getHidden(); ids.forEach((i) => s.add(i));
   lsSet("hid_" + me.uid, JSON.stringify([...s]));
   renderMsgs();
 }
-// Starred messages (sirf is phone me)
 function getStars() {
   try { return new Set(JSON.parse(localStorage.getItem("star_" + me.uid) || "[]")); }
   catch (e) { return new Set(); }
@@ -436,6 +621,26 @@ async function getProfile(uid) {
   if (p) profiles.set(uid, p);
   return p;
 }
+
+// Har dost ka profile + online status live sunte hain
+function ensureListen(uid) {
+  if (unsubUsers.has(uid)) return;
+  unsubUsers.set(uid, onSnapshot(doc(db, "users", uid), (s) => {
+    const dd = s.data();
+    if (!dd) return;
+    presence.set(uid, dd.lastSeen || 0);
+    const cur = profiles.get(uid);
+    const oldBio = cur ? cur.bio : undefined;
+    if (cur) Object.assign(cur, dd); else profiles.set(uid, dd);
+    if (peer && peer.uid === uid) {
+      if (peer !== cur) Object.assign(peer, dd);
+      peerSeen = dd.lastSeen || 0;
+      if ((oldBio || "") !== (dd.bio || "")) updateChatBar();
+      showPresence();
+    } else if (!peer) schedList();
+  }, () => {}));
+}
+function stopUsers() { unsubUsers.forEach((u) => u()); unsubUsers.clear(); presence.clear(); }
 
 $("loginBtn").addEventListener("click", async () => {
   loginErr.textContent = "";
@@ -456,9 +661,9 @@ function showPresence() {
   const on = peerSeen && Date.now() - peerSeen < 90000;
   title.textContent = "@" + peer.username + (!peerSeen ? "" : on ? " • online" : " • last seen " + fmtTime(Timestamp.fromMillis(peerSeen)));
 }
-setInterval(showPresence, 30000);
+setInterval(() => { showPresence(); schedList(); }, 30000);
 
-// ---------- Photo compress (Cloudinary limit bachane ke liye) ----------
+// ---------- Photo compress ----------
 function compressImage(f) {
   return new Promise((resolve) => {
     if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 300 * 1024) return resolve(f);
@@ -504,7 +709,7 @@ $("nameForm").addEventListener("submit", async (e) => {
   $("nameBtn").disabled = false;
 });
 
-// ---------- Mera profile (photo + bio) ----------
+// ---------- Mera profile ----------
 function paintPf() { fillAvatar($("pfAv"), { username: myProfile.username, photo: pfPhotoUrl }); }
 function openProfile() {
   if (!myProfile) return;
@@ -514,7 +719,6 @@ function openProfile() {
   paintPf();
   $("profileScreen").hidden = false;
 }
-who.style.cursor = "pointer";
 who.addEventListener("click", openProfile);
 $("pfClose").addEventListener("click", () => { $("profileScreen").hidden = true; });
 $("pfPhoto").addEventListener("click", () => {
@@ -563,42 +767,42 @@ $("searchBox").addEventListener("submit", async (e) => {
 });
 
 function userRow(p, data) {
+  const locked = getLocked().has(p.uid);
   const row = document.createElement("div");
   row.className = "user";
   const av = document.createElement("div");
   av.className = "avatar";
-  fillAvatar(av, p);
+  fillAvatar(av, p, true);
   const mid = document.createElement("div"); mid.className = "mid";
   const nm = document.createElement("div"); nm.className = "nm";
-  nm.textContent = "@" + p.username + (data && data.pin ? " 📌" : "") + (data && data.mute ? " 🔕" : "");
+  nm.textContent = "@" + p.username + (data && data.pin ? " 📌" : "") + (data && data.mute ? " 🔕" : "") + (locked ? " 🔒" : "");
   mid.appendChild(nm);
-  const dr = getDraft(p.uid);
+  const dr = locked ? "" : getDraft(p.uid);
   if (dr) {
     const pv = document.createElement("div"); pv.className = "prev"; pv.textContent = "✏️ " + dr;
     mid.appendChild(pv);
-  } else if (data && data.lastText) {
+  } else if (!locked && data && data.lastText) {
     const pv = document.createElement("div"); pv.className = "prev";
     pv.textContent = (data.lastBy === me.uid ? "Aap: " : "") + data.lastText;
     mid.appendChild(pv);
-  } else if (p.bio) {
+  } else if (!locked && p.bio) {
     const pv = document.createElement("div"); pv.className = "prev"; pv.textContent = p.bio;
     mid.appendChild(pv);
   }
   row.append(av, mid);
   if (data) {
     const rt = document.createElement("div"); rt.className = "rt";
-    if (data.lastAt) { const tm = document.createElement("div"); tm.textContent = fmtTime(data.lastAt); rt.appendChild(tm); }
+    if (data.lastAt && !locked) { const tm = document.createElement("div"); tm.textContent = fmtTime(data.lastAt); rt.appendChild(tm); }
     if (data.unread > 0) { const b = document.createElement("div"); b.className = "badge"; b.textContent = data.unread > 99 ? "99+" : data.unread; rt.appendChild(b); }
     row.appendChild(rt);
   }
-  row.addEventListener("click", () => openChat(p));
+  row.addEventListener("click", () => enterChat(p));
   return row;
 }
 
 async function renderList() {
   const token = ++renderToken;
 
-  // Stories: sirf meri aur chat-contacts ki
   const byUser = {};
   stories
     .filter((s) => s.uid === me.uid || contactIds.includes(s.uid))
@@ -642,9 +846,11 @@ async function renderList() {
 
   const h2 = document.createElement("div"); h2.className = "section"; h2.textContent = "Aapki chats";
   frag.appendChild(h2);
+  const locked = getLocked();
   const all = contactIds.map((id, i) => ({ p: ps[i], d: contactData.get(id) || {} })).filter((x) => x.p && x.p.username);
-  const act = all.filter((x) => !x.d.arch).sort((a, b) => (b.d.pin ? 1 : 0) - (a.d.pin ? 1 : 0));
-  const arc = all.filter((x) => x.d.arch);
+  const act = all.filter((x) => !x.d.arch && !locked.has(x.p.uid)).sort((a, b) => (b.d.pin ? 1 : 0) - (a.d.pin ? 1 : 0));
+  const arc = all.filter((x) => x.d.arch && !locked.has(x.p.uid));
+  const lck = all.filter((x) => locked.has(x.p.uid));
   if (!act.length) {
     const d = document.createElement("div"); d.className = "empty";
     d.textContent = "Abhi koi chat nahi. Upar dost ka username likhkar Search karo.";
@@ -659,11 +865,22 @@ async function renderList() {
     if (showArch) arc.forEach((x) => frag.appendChild(userRow(x.p, x.d)));
   }
 
+  if (lck.length) {
+    const lh = document.createElement("div"); lh.className = "section"; lh.style.cursor = "pointer";
+    lh.textContent = (lockedOpen ? "▼" : "▶") + " 🔒 Locked chats (" + lck.length + ")";
+    lh.addEventListener("click", async () => {
+      if (lockedOpen) lockedOpen = false;
+      else if (await verifyPin("Locked chats dekhne ke liye PIN daalo")) lockedOpen = true;
+      renderList();
+    });
+    frag.appendChild(lh);
+    if (lockedOpen) lck.forEach((x) => frag.appendChild(userRow(x.p, x.d)));
+  }
+
   list.innerHTML = "";
   list.appendChild(frag);
 }
 
-// Purani (24 ghante se zyada) apni stories database se hata do
 async function cleanupStories() {
   try {
     const s = await getDocs(query(collection(db, "stories"),
@@ -695,6 +912,7 @@ function enterMain() {
         if (!d.mute) total += d.unread || 0;
       });
       contactIds = snap.docs.map((x) => x.id);
+      contactIds.slice(0, 40).forEach(ensureListen);
       document.title = total ? "(" + total + ") Talks - Chat" : "Talks - Chat";
       if (peer) onPeerContactChange(); else renderList();
     },
@@ -717,10 +935,11 @@ function enterMain() {
 
 function showMain() {
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
-  if (unsubPeer) { unsubPeer(); unsubPeer = null; }
   if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
   if (rec) { try { rec.stop(); } catch (e) {} }
-  peer = null; msgs = []; replyTarget = null; chatQ = ""; starOnly = false; moreOpen = false;
+  peer = null; msgs = []; replyTarget = null; chatQ = ""; starOnly = false;
+  selMode = false; selected = new Set(); newBelow = 0; lockedOpen = false;
+  hideSheet();
   renderReplyBar();
   chatView.hidden = true;
   mainView.hidden = false;
@@ -730,7 +949,7 @@ function showMain() {
   renderList();
 }
 
-// ---------- Chat bar: search, star, pin, mute, archive, 24h, report, block ----------
+// ---------- Chat bar + menu ----------
 function setFlag(k, v) {
   setDoc(myContact(peer.uid), { uid: peer.uid, [k]: v }, { merge: true }).catch((ex) => showError("Nahi hua: " + ex.message));
 }
@@ -743,54 +962,91 @@ async function reportUser() {
   } catch (ex) { showError("Report nahi gaya: " + ex.message); }
 }
 
+function chatMenu() {
+  const c = contactData.get(peer.uid) || {};
+  const lk = getLocked().has(peer.uid);
+  showSheet([
+    { label: c.pin ? "📌 Pin hatao" : "📌 Pin karo", fn: () => setFlag("pin", !c.pin) },
+    { label: c.mute ? "🔔 Unmute" : "🔕 Mute", fn: () => setFlag("mute", !c.mute) },
+    { label: c.arch ? "Unarchive" : "🗄 Archive", fn: () => { setFlag("arch", !c.arch); if (!c.arch) showMain(); } },
+    { label: c.dis ? "⏳ 24 ghante wale messages band karo" : "⏳ 24 ghante me message hatao (chalu)", fn: () => setFlag("dis", !c.dis) },
+    { label: "🖼 Photo gallery", fn: openGallery },
+    { label: "⬇ Chat export (txt file)", fn: exportChat },
+    { label: lk ? "🔓 Chat unlock" : "🔐 Chat lock (PIN se chhupao)", fn: toggleChatLock },
+    { label: "🚩 Report karo", fn: reportUser, red: true },
+    { label: "⛔ Block karo", red: true, fn: () => {
+      if (!confirm("@" + peer.username + " ko block karna he?")) return;
+      setDoc(doc(db, "blocks", me.uid, "list", peer.uid), { uid: peer.uid, at: serverTimestamp() })
+        .catch((ex) => showError("Block nahi hua: " + ex.message));
+    } }
+  ]);
+}
+
 function updateChatBar() {
   chatBar.innerHTML = "";
   const isBlocked = blocked.has(peer.uid);
   sendForm.hidden = isBlocked;
-  const c = contactData.get(peer.uid) || {};
   const mk = (label, fn, cls) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = label;
     if (cls) b.className = cls;
-    b.addEventListener("click", () => fn(b));
+    b.addEventListener("click", fn);
     return b;
   };
+  const bio = document.createElement("span"); bio.className = "bio";
   if (isBlocked) {
-    const t = document.createElement("span"); t.className = "bio"; t.textContent = "Aapne is user ko block kiya he.";
-    chatBar.append(t, mk("Unblock", () => {
+    bio.textContent = "Aapne is user ko block kiya he.";
+    chatBar.append(bio, mk("Unblock", () => {
       deleteDoc(doc(db, "blocks", me.uid, "list", peer.uid)).catch((ex) => showError("Unblock nahi hua: " + ex.message));
     }, "srch"));
     return;
   }
-  const bio = document.createElement("span"); bio.className = "bio"; bio.textContent = peer.bio || "";
+  bio.textContent = peer.bio || "";
   chatBar.append(bio);
   chatBar.append(mk(chatQ ? "Search hatao" : "🔍 Search", () => {
     chatQ = chatQ ? "" : (prompt("Kya dhundhna he?") || "").trim().toLowerCase();
     renderMsgs(); updateChatBar();
   }, "srch"));
   chatBar.append(mk(starOnly ? "Sab dikhao" : "⭐ Starred", () => { starOnly = !starOnly; renderMsgs(); updateChatBar(); }, "srch"));
-  chatBar.append(mk(moreOpen ? "▲" : "⋮", () => { moreOpen = !moreOpen; updateChatBar(); }, "srch"));
-  if (!moreOpen) return;
-  chatBar.append(mk(c.pin ? "📌 Unpin" : "📌 Pin", () => setFlag("pin", !c.pin), "srch"));
-  chatBar.append(mk(c.mute ? "🔔 Unmute" : "🔕 Mute", () => setFlag("mute", !c.mute), "srch"));
-  chatBar.append(mk(c.arch ? "Unarchive" : "🗄 Archive", () => { setFlag("arch", !c.arch); if (!c.arch) showMain(); }, "srch"));
-  chatBar.append(mk(c.dis ? "⏳ 24h: on" : "⏳ 24h: off", () => setFlag("dis", !c.dis), "srch"));
-  chatBar.append(mk("Report", reportUser));
-  chatBar.append(mk("Block karo", (btn) => {
-    if (btn.dataset.sure === "1") {
-      setDoc(doc(db, "blocks", me.uid, "list", peer.uid), { uid: peer.uid, at: serverTimestamp() })
-        .catch((ex) => showError("Block nahi hua: " + ex.message));
-    } else {
-      btn.dataset.sure = "1"; btn.textContent = "Pakka block karna he?";
-      setTimeout(() => { btn.dataset.sure = ""; btn.textContent = "Block karo"; }, 3000);
-    }
-  }));
+  chatBar.append(mk("⋮", chatMenu, "srch"));
+}
+
+// ---------- Gallery / Export ----------
+function openGallery() {
+  const g = $("galGrid"); g.innerHTML = "";
+  const imgs = msgs.filter((m) => m.type === "image" && okUrl(m.url));
+  $("galTitle").textContent = "Photos (" + imgs.length + ")";
+  if (!imgs.length) { const e = document.createElement("div"); e.className = "empty"; e.style.gridColumn = "1/-1"; e.textContent = "Is chat me abhi koi photo nahi."; g.appendChild(e); }
+  imgs.forEach((m) => {
+    const im = document.createElement("img"); im.src = m.url; im.loading = "lazy"; im.alt = "";
+    im.addEventListener("click", () => { $("imgBig").src = m.url; $("imgView").hidden = false; });
+    g.appendChild(im);
+  });
+  $("galView").hidden = false;
+}
+$("galClose").addEventListener("click", () => { $("galView").hidden = true; });
+
+function exportChat() {
+  const lines = msgs.map((m) => {
+    const d = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate().toLocaleString() : "";
+    const by = m.uid === me.uid ? "Aap" : "@" + peer.username;
+    const body = m.url ? (previewOf(m.type, "") + " " + m.url + (m.text ? " " + m.text : "")) : (m.text || "");
+    return "[" + d + "] " + by + ": " + body;
+  });
+  if (!lines.length) { flash("Export ke liye koi message nahi."); return; }
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "chat_" + peer.username + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  flash("Chat file download ho gayi.");
 }
 
 // ---------- Chat ----------
 function openChat(p) {
   peer = p;
-  chatQ = ""; starOnly = false; moreOpen = false; msgLimit = 100; lastFlags = "";
+  chatQ = ""; starOnly = false; msgLimit = 100;
+  selMode = false; selected = new Set(); newBelow = 0; updateSelBar();
   chatLoaded = false; lastBeepId = null;
   mainView.hidden = true;
   chatView.hidden = false;
@@ -805,37 +1061,43 @@ function openChat(p) {
   msgs = []; stick = true; lastSeenMs = -1; lastIncomingId = null;
   renderMsgs();
   onPeerContactChange();
-  if (unsubPeer) unsubPeer();
-  peerSeen = 0;
-  unsubPeer = onSnapshot(doc(db, "users", p.uid), (s) => {
-    const dd = s.data() || {};
-    peerSeen = dd.lastSeen || 0;
-    if (peer && ((peer.bio || "") !== (dd.bio || "") || (peer.photo || "") !== (dd.photo || ""))) {
-      peer.bio = dd.bio || ""; peer.photo = dd.photo || ""; updateChatBar();
-    }
-    showPresence();
-  }, () => {});
+  peerSeen = presence.get(p.uid) || 0;
+  ensureListen(p.uid);
+  showPresence();
   subscribeMsgs();
 }
 
-// 24 ghante wale apne purane messages hata do
 function sweep() {
   if (!peer) return;
   const n = Date.now();
   msgs.forEach((m) => {
-    if (m.uid === me.uid && m.exp && m.exp <= n)
-      deleteDoc(doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", m.id)).catch(() => {});
+    if (m.uid === me.uid && m.exp && m.exp <= n) deleteDoc(msgRef(m.id)).catch(() => {});
   });
 }
 setInterval(() => { if (peer) { sweep(); renderMsgs(); } }, 60000);
+
+function isNear() { return box.scrollHeight - box.scrollTop - box.clientHeight < 150; }
+function updateDown() {
+  const far = box.scrollHeight - box.scrollTop - box.clientHeight > 250;
+  $("downBtn").hidden = !far;
+  $("downN").hidden = !newBelow;
+  $("downN").textContent = newBelow;
+}
+box.addEventListener("scroll", () => { if (isNear()) newBelow = 0; updateDown(); });
+$("downBtn").addEventListener("click", () => { box.scrollTop = box.scrollHeight; newBelow = 0; updateDown(); });
 
 function subscribeMsgs() {
   if (unsubMsgs) unsubMsgs();
   const q = query(collection(db, "chats", chatIdFor(me.uid, peer.uid), "messages"), orderBy("createdAt", "desc"), limit(msgLimit));
   unsubMsgs = onSnapshot(q, (snap) => {
+    const wasNear = isNear() || stick;
+    const prevLast = msgs.length ? msgs[msgs.length - 1].id : null;
     msgs = snap.docs.map((x) => ({ ...x.data(), id: x.id })).reverse();
     const last = msgs[msgs.length - 1];
-    if (chatLoaded && last && last.id !== lastBeepId && last.uid !== me.uid && !(contactData.get(peer.uid) || {}).mute) beep();
+    if (chatLoaded && last && last.id !== prevLast && last.uid !== me.uid) {
+      if (!wasNear) newBelow++;
+      if (last.id !== lastBeepId && !(contactData.get(peer.uid) || {}).mute) beep();
+    }
     lastBeepId = last ? last.id : null; chatLoaded = true;
     sweep();
     renderMsgs();
@@ -845,12 +1107,9 @@ function subscribeMsgs() {
 }
 $("loadOld").addEventListener("click", () => { msgLimit += 100; subscribeMsgs(); });
 
-// Samne wale ka typing / seen / unread yahan se handle hota he
 function onPeerContactChange() {
   if (!peer) return;
   const d = contactData.get(peer.uid) || {};
-  const fl = [d.pin, d.mute, d.arch, d.dis].join();
-  if (fl !== lastFlags) { lastFlags = fl; updateChatBar(); }
   if ((d.unread || 0) > 0 && !document.hidden) {
     setDoc(myContact(peer.uid), { uid: peer.uid, unread: 0 }, { merge: true }).catch(() => {});
   }
@@ -874,17 +1133,70 @@ function markSeen(force) {
   setDoc(doc(db, "users", peer.uid, "contacts", me.uid), { uid: me.uid, seenAt: serverTimestamp() }, { merge: true }).catch(() => {});
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && peer) { markSeen(true); onPeerContactChange(); }
+  if (privOn) document.body.classList.toggle("priv", document.hidden);
+  if (document.hidden) { hiddenAt = Date.now(); lockedOpen = false; }
+  else {
+    document.body.classList.remove("priv");
+    if (pinSet() && hiddenAt && Date.now() - hiddenAt > 60000) showLock();
+    if (peer) { markSeen(true); onPeerContactChange(); }
+  }
 });
+window.addEventListener("pagehide", () => { if (privOn) document.body.classList.add("priv"); });
+window.addEventListener("focus", () => { if (!document.hidden) document.body.classList.remove("priv"); });
 
 $("imgView").addEventListener("click", () => { $("imgView").hidden = true; $("imgBig").src = ""; });
 
+// ---------- Poll / Location ----------
+async function createPoll() {
+  const to = peer;
+  const q = (prompt("Poll ka sawaal likho") || "").trim().slice(0, 150);
+  if (!q) return;
+  const opts = (prompt("Options likho, comma se alag (2 se 4). Jaise: Haan, Nahi, Shayad") || "")
+    .split(",").map((s) => s.trim().slice(0, 40)).filter(Boolean).slice(0, 4);
+  if (opts.length < 2) { showError("Kam se kam 2 options chahiye."); return; }
+  stick = true;
+  try {
+    await postTo(to, withReply({ uid: me.uid, text: "📊 " + q, poll: { opts }, createdAt: serverTimestamp() }), "📊 Poll");
+  } catch (ex) { sendFailed(ex); }
+}
+function sendLocation() {
+  const to = peer;
+  if (!navigator.geolocation) { showError("Is browser me location support nahi he."); return; }
+  flash("Location dhundh raha hu...");
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const url = "https://maps.google.com/?q=" + pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5);
+    stick = true;
+    try {
+      await postTo(to, withReply({ uid: me.uid, text: "📍 Meri location: " + url, createdAt: serverTimestamp() }), "📍 Location");
+    } catch (ex) { sendFailed(ex); }
+  }, () => showError("Location ki permission do."), { enableHighAccuracy: true, timeout: 10000 });
+}
+function vote(d, i) {
+  updateDoc(msgRef(d.id), { ["votes." + me.uid]: i }).catch((ex) => showError("Vote nahi gaya: " + ex.message));
+}
+
 function renderBody(d, div) {
+  if (d.poll && Array.isArray(d.poll.opts)) {
+    const pl = document.createElement("div"); pl.className = "poll";
+    const q = document.createElement("b"); q.textContent = d.text; pl.appendChild(q);
+    const votes = d.votes || {};
+    const counts = d.poll.opts.map(() => 0);
+    Object.values(votes).forEach((v) => { if (counts[v] !== undefined) counts[v]++; });
+    d.poll.opts.forEach((o, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = votes[me.uid] === i ? "mine" : "";
+      b.textContent = (votes[me.uid] === i ? "✓ " : "") + o + "  (" + counts[i] + ")";
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (!selMode) vote(d, i); });
+      pl.appendChild(b);
+    });
+    div.appendChild(pl);
+    return;
+  }
   if (d.url && okUrl(d.url)) {
     if (d.type === "image") {
       const im = document.createElement("img"); im.src = d.url; im.loading = "lazy"; im.alt = d.fileName || "photo";
       im.style.cursor = "zoom-in";
-      im.addEventListener("click", () => { $("imgBig").src = d.url; $("imgView").hidden = false; });
+      im.addEventListener("click", (e) => { if (selMode) return; e.stopPropagation(); $("imgBig").src = d.url; $("imgView").hidden = false; });
       div.appendChild(im);
     } else if (d.type === "audio") {
       const au = document.createElement("audio"); au.src = d.url; au.controls = true; au.preload = "metadata";
@@ -907,22 +1219,12 @@ function renderBody(d, div) {
   }
 }
 
-function actBtn(label, fn, red) {
-  const b = document.createElement("button");
-  b.type = "button"; b.textContent = label;
-  if (red) b.className = "red";
-  b.addEventListener("click", fn);
-  return b;
-}
-
 function reactTo(d, e) {
-  const ref = doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", d.id);
   const cur = d.reactions && d.reactions[me.uid];
-  updateDoc(ref, { ["reactions." + me.uid]: cur === e ? deleteField() : e })
+  updateDoc(msgRef(d.id), { ["reactions." + me.uid]: cur === e ? deleteField() : e })
     .catch((ex) => showError("Reaction nahi lagi: " + ex.message));
 }
 
-// Forward: message kisi doosre dost ko bhejo
 async function forwardMsg(d) {
   const u = (prompt("Kis dost ko bhejna he? (username likho)") || "").trim().toLowerCase().replace(/^@/, "");
   if (!u) return;
@@ -938,9 +1240,105 @@ async function forwardMsg(d) {
   } catch (ex) { sendFailed(ex); }
 }
 
+function msgInfo(d) {
+  const dt = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate() : null;
+  let t = "Bheja: " + (dt ? dt.toLocaleString() : "abhi");
+  if (d.uid === me.uid) {
+    const m = dt ? dt.getTime() : 0;
+    t += "\n" + (m && lastSeenMs > 0 && m <= lastSeenMs ? "Dekha gaya (chat khola): " + new Date(lastSeenMs).toLocaleString() : "Abhi dekha nahi gaya");
+  }
+  if (d.edited) t += "\nEdit hua he";
+  if (d.fwd) t += "\nForwarded";
+  if (d.exp) t += "\nHategha: " + new Date(d.exp).toLocaleString();
+  alert(t);
+}
+
+function setReply(d) {
+  replyTarget = { text: previewOf(d.type, d.text), by: d.uid, id: d.id };
+  renderReplyBar(); $("text").focus();
+}
+function jumpTo(id) {
+  const el = document.getElementById("m_" + id);
+  if (!el) { flash("Wo message purana he. 'Purane messages dekho' dabao."); return; }
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.classList.add("hl");
+  setTimeout(() => el.classList.remove("hl"), 1600);
+}
+
+// Long-press menu
+function msgMenu(d) {
+  if (selMode) { toggleSel(d.id); return; }
+  const mine = d.uid === me.uid;
+  const stars = getStars();
+  showSheet([
+    { label: "↩ Reply", fn: () => setReply(d) },
+    d.text && !d.poll ? { label: "📋 Copy", fn: () => { navigator.clipboard.writeText(d.text).then(() => flash("Copy ho gaya.")).catch(() => {}); } } : null,
+    { label: "↪ Forward", fn: () => forwardMsg(d) },
+    { label: stars.has(d.id) ? "☆ Star hatao" : "⭐ Star karo", fn: () => toggleStar(d.id) },
+    { label: "☑ Select karo", fn: () => startSel(d.id) },
+    { label: "ℹ Message info", fn: () => msgInfo(d) },
+    mine && d.text && !d.url && !d.poll ? { label: "✏ Edit", fn: () => {
+      const n = (prompt("Message badlo", d.text) || "").trim();
+      if (n && n !== d.text) updateDoc(msgRef(d.id), { text: n.slice(0, 500), edited: true }).catch((ex) => showError("Edit nahi hua: " + ex.message));
+    } } : null,
+    mine ? { label: "🗑 Sabke liye delete", red: true, fn: () => {
+      if (confirm("Ye message dono taraf se hat jayega. Pakka?")) deleteDoc(msgRef(d.id)).catch((ex) => showError("Delete nahi hua: " + ex.message));
+    } } : { label: "🗑 Mere liye delete", red: true, fn: () => { if (confirm("Ye message sirf aapke phone se hatega. Pakka?")) hideMsgs([d.id]); } }
+  ], (e) => reactTo(d, e));
+}
+
+// Select + multi-delete
+function updateSelBar() { $("selBar").hidden = !selMode; $("selN").textContent = selected.size + " chune"; }
+function startSel(id) { selMode = true; selected = new Set([id]); updateSelBar(); renderMsgs(); }
+function toggleSel(id) {
+  if (selected.has(id)) selected.delete(id); else selected.add(id);
+  if (!selected.size) selMode = false;
+  updateSelBar(); renderMsgs();
+}
+function endSel() { selMode = false; selected = new Set(); updateSelBar(); renderMsgs(); }
+$("selX").addEventListener("click", endSel);
+$("selDel").addEventListener("click", () => {
+  if (!selected.size) return;
+  if (!confirm(selected.size + " message delete karne he? Aapke bheje hue sabke liye hatenge, baaki sirf aapke phone se.")) return;
+  const hideIds = [];
+  selected.forEach((id) => {
+    const m = msgs.find((x) => x.id === id);
+    if (!m) return;
+    if (m.uid === me.uid) deleteDoc(msgRef(id)).catch((ex) => showError("Delete nahi hua: " + ex.message));
+    else hideIds.push(id);
+  });
+  selMode = false; selected = new Set(); updateSelBar();
+  if (hideIds.length) hideMsgs(hideIds); else renderMsgs();
+});
+
+// Swipe-to-reply + long-press
+function attachGestures(div, d) {
+  let sx = 0, sy = 0, dx = 0, timer = null, swiping = false, fired = false;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  div.addEventListener("touchstart", (e) => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; swiping = false; fired = false;
+    clear();
+    timer = setTimeout(() => { timer = null; fired = true; if (navigator.vibrate) navigator.vibrate(15); msgMenu(d); }, 450);
+  }, { passive: true });
+  div.addEventListener("touchmove", (e) => {
+    const t = e.touches[0], ddx = t.clientX - sx, ddy = t.clientY - sy;
+    if (Math.abs(ddx) > 8 || Math.abs(ddy) > 8) clear();
+    if (Math.abs(ddy) > Math.abs(ddx) || selMode) return;
+    if (ddx > 0) { dx = Math.min(ddx, 80); swiping = true; div.style.transform = "translateX(" + dx + "px)"; }
+  }, { passive: true });
+  div.addEventListener("touchend", () => {
+    clear();
+    if (swiping) { div.style.transform = ""; if (dx > 60) setReply(d); }
+    swiping = false;
+  });
+  div.addEventListener("touchcancel", () => { clear(); div.style.transform = ""; swiping = false; });
+  div.addEventListener("contextmenu", (e) => { e.preventDefault(); msgMenu(d); });
+  div.addEventListener("click", () => { if (fired) { fired = false; return; } if (selMode) toggleSel(d.id); });
+}
+
 function renderMsgs() {
   const prevTop = box.scrollTop;
-  const near = stick || (box.scrollHeight - box.scrollTop - box.clientHeight < 150);
+  const near = stick || isNear();
   box.innerHTML = "";
   const hid = getHidden(), stars = getStars(), now = Date.now();
   const shown = msgs.filter((d) => !hid.has(d.id)
@@ -952,6 +1350,7 @@ function renderMsgs() {
     d.className = "empty";
     d.textContent = (chatQ || starOnly) ? "Kuch nahi mila." : "Abhi koi message nahi. Pehla message bhejo.";
     box.appendChild(d);
+    updateDown();
     return;
   }
   stick = false;
@@ -968,7 +1367,8 @@ function renderMsgs() {
 
     const mine = d.uid === me.uid;
     const div = document.createElement("div");
-    div.className = "msg" + (mine ? " me" : "");
+    div.id = "m_" + d.id;
+    div.className = "msg" + (mine ? " me" : "") + (selected.has(d.id) ? " sel" : "");
 
     if (d.fwd) { const f = document.createElement("div"); f.className = "fwd"; f.textContent = "↪ Forwarded"; div.appendChild(f); }
 
@@ -976,6 +1376,7 @@ function renderMsgs() {
       const q = document.createElement("div"); q.className = "quote";
       const qb = document.createElement("b"); qb.textContent = d.replyBy === me.uid ? "Aap" : "@" + peer.username;
       q.append(qb, document.createTextNode(d.replyText));
+      if (d.replyId) q.addEventListener("click", (e) => { e.stopPropagation(); if (!selMode) jumpTo(d.replyId); });
       div.appendChild(q);
     }
 
@@ -1005,55 +1406,11 @@ function renderMsgs() {
     }
     div.appendChild(tm);
 
-    const acts = document.createElement("div"); acts.className = "acts";
-    acts.appendChild(actBtn("Reply", () => {
-      replyTarget = { text: previewOf(d.type, d.text), by: d.uid };
-      renderReplyBar(); $("text").focus();
-    }));
-    acts.appendChild(actBtn("😊", () => {
-      const old = div.querySelector(".picker");
-      if (old) { old.remove(); return; }
-      const pk = document.createElement("div"); pk.className = "picker";
-      EMO.forEach((e) => {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = e;
-        b.addEventListener("click", () => reactTo(d, e));
-        pk.appendChild(b);
-      });
-      div.appendChild(pk);
-    }));
-    if (d.text) acts.appendChild(actBtn("Copy", () => { navigator.clipboard.writeText(d.text).catch(() => {}); }));
-    acts.appendChild(actBtn("Forward", () => forwardMsg(d)));
-    acts.appendChild(actBtn(stars.has(d.id) ? "★" : "☆", () => toggleStar(d.id)));
-    if (mine && d.text && !d.url) acts.appendChild(actBtn("Edit", () => {
-      const n = (prompt("Message badlo", d.text) || "").trim();
-      if (n && n !== d.text) updateDoc(doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", d.id), { text: n.slice(0, 500), edited: true })
-        .catch((ex) => showError("Edit nahi hua: " + ex.message));
-    }));
-    if (mine) {
-      const del = actBtn("Delete", () => {
-        if (del.dataset.sure === "1") {
-          deleteDoc(doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", d.id))
-            .catch((ex) => showError("Delete nahi hua: " + ex.message));
-        } else {
-          del.dataset.sure = "1"; del.textContent = "Pakka delete?";
-          setTimeout(() => { del.dataset.sure = ""; del.textContent = "Delete"; }, 3000);
-        }
-      }, true);
-      acts.appendChild(del);
-    } else {
-      const hb = actBtn("Mere liye delete", () => {
-        if (hb.dataset.sure === "1") hideMsg(d.id);
-        else {
-          hb.dataset.sure = "1"; hb.textContent = "Pakka delete?";
-          setTimeout(() => { hb.dataset.sure = ""; hb.textContent = "Mere liye delete"; }, 3000);
-        }
-      }, true);
-      acts.appendChild(hb);
-    }
-    div.appendChild(acts);
+    attachGestures(div, d);
     box.appendChild(div);
   });
   if (near) box.scrollTop = box.scrollHeight; else box.scrollTop = prevTop;
+  updateDown();
 }
 
 // ---------- Reply bar / Emoji ----------
@@ -1084,7 +1441,11 @@ $("text").addEventListener("input", () => {
 
 // ---------- Send ----------
 function withReply(o) {
-  if (replyTarget) { o.replyText = replyTarget.text; o.replyBy = replyTarget.by; replyTarget = null; renderReplyBar(); }
+  if (replyTarget) {
+    o.replyText = replyTarget.text; o.replyBy = replyTarget.by;
+    if (replyTarget.id) o.replyId = replyTarget.id;
+    replyTarget = null; renderReplyBar();
+  }
   return o;
 }
 
@@ -1094,7 +1455,6 @@ function afterSend(p, preview) {
     { uid: me.uid, lastAt: serverTimestamp(), lastText: preview, lastBy: me.uid, unread: increment(1), typingAt: 0 }, { merge: true }).catch(() => {});
 }
 
-// Kisi bhi dost ko message bhejne ka ek hi raasta
 async function postTo(p, data, preview) {
   const c = contactData.get(p.uid);
   if (c && c.dis) data.exp = Date.now() + 86400000;
@@ -1112,11 +1472,12 @@ sendForm.addEventListener("submit", async (e) => {
   const input = $("text");
   const text = input.value.trim();
   if (!text || !me || !peer) return;
+  const to = peer;
   input.value = "";
   try { localStorage.removeItem(draftKey()); } catch (er) {}
   stick = true;
   try {
-    await postTo(peer, withReply({ uid: me.uid, text, createdAt: serverTimestamp() }), previewOf("text", text));
+    await postTo(to, withReply({ uid: me.uid, text, createdAt: serverTimestamp() }), previewOf("text", text));
   } catch (ex) { sendFailed(ex); }
 });
 
@@ -1170,11 +1531,14 @@ async function sendFile(f) {
 }
 
 $("attachBtn").addEventListener("click", () => {
-  if (!CLOUD_NAME || !UPLOAD_PRESET) {
-    showError("File bhejne ke liye pehle Cloudinary setup (config.js) karna padega.");
-    return;
-  }
-  $("fileInput").click();
+  showSheet([
+    { label: "📷 Photo / Video / File", fn: () => {
+      if (!CLOUD_NAME || !UPLOAD_PRESET) { showError("File bhejne ke liye pehle Cloudinary setup (config.js) karna padega."); return; }
+      $("fileInput").click();
+    } },
+    { label: "📊 Poll banao", fn: createPoll },
+    { label: "📍 Meri location bhejo", fn: sendLocation }
+  ]);
 });
 
 $("fileInput").addEventListener("change", () => {
@@ -1238,7 +1602,6 @@ function showStory() {
 function openStories(l) { sList = l; sIdx = 0; $("storyView").hidden = false; showStory(); }
 function closeStory() { $("storyView").hidden = true; $("storyBody").innerHTML = ""; }
 
-// Story par reply / reaction: owner ki chat me message ban kar jata he
 async function sendStoryMsg(text) {
   const s = sList[sIdx];
   text = (text || "").trim();
@@ -1295,7 +1658,6 @@ onAuthStateChanged(auth, async (user) => {
         const d = s.data();
         myProfile = { uid: user.uid, username: d.username, bio: d.bio || "", photo: okUrl(d.photo) ? d.photo : "" };
         profiles.set(user.uid, myProfile);
-        // Purana naam / Google photo profile se hata do
         const clean = {};
         if (d.name !== undefined) clean.name = deleteField();
         if (d.photo !== undefined && !okUrl(d.photo)) clean.photo = deleteField();
@@ -1309,12 +1671,13 @@ onAuthStateChanged(auth, async (user) => {
     if (unsubContacts) { unsubContacts(); unsubContacts = null; }
     if (unsubBlocks) { unsubBlocks(); unsubBlocks = null; }
     if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
-    if (unsubPeer) { unsubPeer(); unsubPeer = null; }
     if (unsubStories) { unsubStories(); unsubStories = null; }
+    stopUsers();
     myProfile = null; peer = null; msgs = []; stories = []; contactIds = []; contactData = new Map(); contactsLoaded = false;
-    searchResult = null; blocked = new Set(); replyTarget = null; chatQ = ""; starOnly = false; profiles.clear();
+    searchResult = null; blocked = new Set(); replyTarget = null; chatQ = ""; starOnly = false;
+    selMode = false; selected = new Set(); lockedOpen = false; profiles.clear();
     mainView.hidden = true; chatView.hidden = true; nameScreen.hidden = true; backBtn.hidden = true;
-    $("storyView").hidden = true; $("profileScreen").hidden = true;
+    $("storyView").hidden = true; $("profileScreen").hidden = true; $("galView").hidden = true; hideSheet();
     document.title = "Talks - Chat";
     who.textContent = ""; title.textContent = "Talks";
     loginScreen.hidden = false;
