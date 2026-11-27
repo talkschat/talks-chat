@@ -9,22 +9,31 @@
   html, body { height: 100%; }
   body { font-family: Arial, sans-serif; background: #e5ddd5; display: flex; flex-direction: column; }
   header { background: #075e54; color: #fff; padding: 14px 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  header span { font-weight: normal; font-size: 13px; opacity: .9; display: flex; align-items: center; gap: 10px; }
-  header button { background: rgba(255,255,255,.2); padding: 6px 12px; font-size: 13px; }
+  header .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  header .left b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header small { font-weight: normal; font-size: 13px; opacity: .9; }
+  header button { background: rgba(255,255,255,.2); padding: 6px 12px; font-size: 13px; border-radius: 18px; }
+  button { background: #075e54; color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 16px; }
+  #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
+  .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #searchBox { padding: 10px; background: #f0f0f0; }
+  input[type=text] { width: 100%; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
+  #userList { flex: 1; overflow-y: auto; background: #fff; }
+  .user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eee; cursor: pointer; }
+  .user:active { background: #f3f3f3; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: #075e54; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .empty { padding: 24px 16px; color: #666; text-align: center; font-size: 14px; }
   #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .msg { max-width: 80%; padding: 8px 10px; border-radius: 10px; font-size: 15px; word-wrap: break-word; background: #fff; align-self: flex-start; }
   .msg.me { background: #dcf8c6; align-self: flex-end; }
-  .msg .name { font-size: 12px; color: #075e54; font-weight: bold; margin-bottom: 2px; }
   .msg .time { font-size: 10px; color: #888; text-align: right; margin-top: 3px; }
+  button.del { background: none; color: #b00020; padding: 2px 0; margin-top: 4px; font-size: 11px; border-radius: 0; display: block; margin-left: auto; }
   form.send { display: flex; gap: 8px; padding: 8px; background: #f0f0f0; }
-  input[type=text] { flex: 1; padding: 12px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
-  button { background: #075e54; color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 16px; }
-  #err { background: #ffd6d6; color: #900; padding: 8px 12px; font-size: 13px; display: none; }
   #loginScreen { position: fixed; inset: 0; background: #075e54; display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
   #loginScreen div { background: #fff; padding: 28px 24px; border-radius: 14px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   #loginScreen h2 { color: #075e54; }
   #loginScreen p { color: #555; font-size: 14px; }
-  button.del { background: none; color: #b00020; padding: 2px 0; margin-top: 4px; font-size: 11px; border-radius: 0; display: block; margin-left: auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -38,19 +47,33 @@
   </div>
 </div>
 
-<header>Talks <span><b id="who"></b><button id="logoutBtn" type="button">Logout</button></span></header>
+<header id="topbar">
+  <div class="left">
+    <button id="backBtn" type="button" hidden>&larr;</button>
+    <b id="title">Talks</b>
+  </div>
+  <div><small id="who"></small> <button id="logoutBtn" type="button">Logout</button></div>
+</header>
 <div id="err"></div>
-<div id="messages"></div>
-<form class="send" id="form">
-  <input type="text" id="text" placeholder="Message likho..." autocomplete="off" maxlength="500">
-  <button type="submit">Send</button>
-</form>
+
+<div class="view" id="usersView" hidden>
+  <div id="searchBox"><input type="text" id="search" placeholder="Naam se dhundo..." autocomplete="off"></div>
+  <div id="userList"></div>
+</div>
+
+<div class="view" id="chatView" hidden>
+  <div id="messages"></div>
+  <form class="send" id="form">
+    <input type="text" id="text" placeholder="Message likho..." autocomplete="off" maxlength="500">
+    <button type="submit">Send</button>
+  </form>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
+import { getFirestore, collection, addDoc, deleteDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -67,50 +90,111 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const loginScreen = document.getElementById("loginScreen");
-const loginErr = document.getElementById("loginErr");
-const who = document.getElementById("who");
-const box = document.getElementById("messages");
-const err = document.getElementById("err");
+const $ = (id) => document.getElementById(id);
+const loginScreen = $("loginScreen"), loginErr = $("loginErr"), who = $("who"), err = $("err");
+const usersView = $("usersView"), chatView = $("chatView"), userList = $("userList");
+const box = $("messages"), title = $("title"), backBtn = $("backBtn");
 
 let me = null;
-let lastDocs = [];
-let unsub = null;
+let allUsers = [];
+let peer = null;
+let unsubUsers = null;
+let unsubMsgs = null;
+let msgs = [];
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
+function showError(text) { err.style.display = "block"; err.textContent = text; }
+function chatIdFor(a, b) { return [a, b].sort().join("_"); }
+function initial(name) { return (name || "?").trim().charAt(0).toUpperCase(); }
+
+$("loginBtn").addEventListener("click", async () => {
   loginErr.textContent = "";
-  try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch (e) {
-    loginErr.textContent = "Login nahi hua: " + e.message;
-  }
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { loginErr.textContent = "Login nahi hua: " + e.message; }
 });
-document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+backBtn.addEventListener("click", showUsers);
+$("search").addEventListener("input", renderUsers);
 
-function render() {
+function showUsers() {
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  peer = null; msgs = [];
+  chatView.hidden = true;
+  usersView.hidden = false;
+  backBtn.hidden = true;
+  title.textContent = "Talks";
+  err.style.display = "none";
+  renderUsers();
+}
+
+function renderUsers() {
+  const term = $("search").value.trim().toLowerCase();
+  const list = allUsers.filter((u) => u.uid !== me.uid && (u.name || "").toLowerCase().includes(term));
+  userList.innerHTML = "";
+  if (!list.length) {
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = term ? "Is naam ka koi nahi mila." : "Abhi koi aur login nahi hua. Dost ko link bhejo, wo login karega to yahan dikhega.";
+    userList.appendChild(d);
+    return;
+  }
+  list.forEach((u) => {
+    const row = document.createElement("div");
+    row.className = "user";
+    const av = document.createElement("div");
+    av.className = "avatar";
+    if (u.photo) { const im = document.createElement("img"); im.src = u.photo; im.alt = ""; im.referrerPolicy = "no-referrer"; av.appendChild(im); }
+    else av.textContent = initial(u.name);
+    const nm = document.createElement("div");
+    nm.textContent = u.name || "User";
+    row.append(av, nm);
+    row.addEventListener("click", () => openChat(u));
+    userList.appendChild(row);
+  });
+}
+
+function openChat(u) {
+  peer = u;
+  usersView.hidden = true;
+  chatView.hidden = false;
+  backBtn.hidden = false;
+  title.textContent = u.name || "User";
+  err.style.display = "none";
+  msgs = [];
+  renderMsgs();
+  const cid = chatIdFor(me.uid, u.uid);
+  const q = query(collection(db, "chats", cid, "messages"), orderBy("createdAt", "asc"), limit(300));
+  unsubMsgs = onSnapshot(q, (snap) => {
+    msgs = snap.docs.map((x) => ({ ...x.data(), id: x.id }));
+    renderMsgs();
+  }, (e) => showError("Error: " + e.message));
+}
+
+function renderMsgs() {
   box.innerHTML = "";
-  lastDocs.forEach((d) => {
+  if (!msgs.length) {
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "Abhi koi message nahi. Pehla message bhejo.";
+    box.appendChild(d);
+    return;
+  }
+  msgs.forEach((d) => {
+    const mine = d.uid === me.uid;
     const div = document.createElement("div");
-    div.className = "msg" + (me && d.uid === me.uid ? " me" : "");
-    const n = document.createElement("div"); n.className = "name"; n.textContent = d.name;
+    div.className = "msg" + (mine ? " me" : "");
     const t = document.createElement("div"); t.textContent = d.text;
     const tm = document.createElement("div"); tm.className = "time";
-    tm.textContent = d.createdAt ? d.createdAt.toDate().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
-    div.append(n, t, tm);
-    if (me && d.uid === me.uid) {
+    tm.textContent = d.createdAt ? d.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+    div.append(t, tm);
+    if (mine) {
       const del = document.createElement("button");
-      del.type = "button";
-      del.className = "del";
-      del.textContent = "Delete";
+      del.type = "button"; del.className = "del"; del.textContent = "Delete";
       del.addEventListener("click", () => {
         if (del.dataset.sure === "1") {
-          deleteDoc(doc(db, "messages", d.id)).catch((ex) => {
-            err.style.display = "block";
-            err.textContent = "Delete nahi hua: " + ex.message;
-          });
+          deleteDoc(doc(db, "chats", chatIdFor(me.uid, peer.uid), "messages", d.id))
+            .catch((ex) => showError("Delete nahi hua: " + ex.message));
         } else {
-          del.dataset.sure = "1";
-          del.textContent = "Pakka delete?";
+          del.dataset.sure = "1"; del.textContent = "Pakka delete?";
           setTimeout(() => { del.dataset.sure = ""; del.textContent = "Delete"; }, 3000);
         }
       });
@@ -121,50 +205,47 @@ function render() {
   box.scrollTop = box.scrollHeight;
 }
 
-function startListening() {
-  const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(200));
-  unsub = onSnapshot(q, (snap) => {
-    lastDocs = snap.docs.map((x) => ({ ...x.data(), id: x.id }));
-    render();
-  }, (e) => {
-    err.style.display = "block";
-    err.textContent = "Error: " + e.message;
-  });
-}
-
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   me = user;
   if (user) {
     loginScreen.hidden = true;
-    who.textContent = user.displayName || user.email;
-    err.style.display = "none";
-    if (!unsub) startListening();
+    who.textContent = user.displayName || "";
+    try {
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: user.displayName || "User",
+        photo: user.photoURL || "",
+        lastLogin: serverTimestamp()
+      }, { merge: true });
+    } catch (e) { showError("Profile save nahi hua: " + e.message); }
+    unsubUsers = onSnapshot(query(collection(db, "users"), orderBy("name")), (snap) => {
+      allUsers = snap.docs.map((x) => x.data());
+      if (!peer) renderUsers();
+    }, (e) => showError("Error: " + e.message));
+    showUsers();
   } else {
-    if (unsub) { unsub(); unsub = null; }
-    lastDocs = [];
-    render();
+    if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+    if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+    allUsers = []; peer = null; msgs = [];
+    usersView.hidden = true; chatView.hidden = true; backBtn.hidden = true;
     who.textContent = "";
     loginScreen.hidden = false;
   }
 });
 
-document.getElementById("form").addEventListener("submit", async (e) => {
+$("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const input = document.getElementById("text");
+  const input = $("text");
   const text = input.value.trim();
-  if (!text || !me) return;
+  if (!text || !me || !peer) return;
   input.value = "";
   try {
-    await addDoc(collection(db, "messages"), {
+    await addDoc(collection(db, "chats", chatIdFor(me.uid, peer.uid), "messages"), {
       uid: me.uid,
-      name: me.displayName || "User",
       text,
       createdAt: serverTimestamp()
     });
-  } catch (ex) {
-    err.style.display = "block";
-    err.textContent = "Send nahi hua: " + ex.message;
-  }
+  } catch (ex) { showError("Send nahi hua: " + ex.message); }
 });
 </script>
 </body>
